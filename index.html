@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Keyi Li's personal learning portfolio. Notes on networking, virtual machines and building for the web.">
+  <meta name="theme-color" content="#f4f3ed">
+  <title>Keyi Li — Learning Portfolio</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="header wrap">
+    <a class="brand" href="#home" aria-label="Keyi Li home">KL<span>.</span></a>
+    <button class="menu" aria-expanded="false" aria-controls="navigation">Menu</button>
+    <nav id="navigation" aria-label="Main navigation"><a href="#about">About</a><a href="#work">Coursework</a><a href="#notes">Notes</a><a href="https://github.com/likeyooo">GitHub ↗</a></nav>
+  </header>
+  <main id="main">
+    <section class="hero wrap" id="home">
+      <div class="hero-copy"><p class="eyebrow">KEYI LI / LEARNING PORTFOLIO</p><h1>Making sense<br>of the <em>connected</em><br>world.</h1><p class="intro">I'm Keyi Li. This is my space to document coursework, explore how networks work, and turn what I learn into something I can show.</p><a class="button" href="#work">Explore my coursework <span aria-hidden="true">↘</span></a></div>
+      <aside class="notebook" aria-label="Current learning focus"><div class="note-top"><span>FIELD NOTES</span><span>01 / NETWORKS</span></div><p class="note-label">Currently exploring</p><h2>From a file<br>to a stream.</h2><div class="route"><span>01 <b>Sender</b><small>Ubuntu + VLC</small></span><span class="connection" aria-hidden="true">↓</span><span>02 <b>Network</b><small>UDP / RTP</small></span><span class="connection" aria-hidden="true">↓</span><span>03 <b>Receiver</b><small>Video playback</small></span></div><p class="note-bottom">CSI205 · Week 06</p></aside>
+    </section>
+    <section class="about wrap section" id="about"><p class="eyebrow">01 / ABOUT</p><div class="section-grid"><h2>Learning by<br>trying things.</h2><div><p class="large">A concept becomes clearer when I can build it, observe it, and explain what happened.</p><p>This portfolio starts with my CSI205 lab work: connecting virtual machines, streaming video, and inspecting the packets behind the picture. It also records my first steps in publishing a personal website.</p><div class="tags"><span>Networking</span><span>Ubuntu</span><span>Web fundamentals</span></div></div></div></section>
+    <section class="work wrap section" id="work"><div class="section-head"><div><p class="eyebrow">02 / SELECTED COURSEWORK</p><h2>From the lab.</h2></div><span class="small-label">CSI205 · WEEK 06</span></div>
+      <article class="project"><div class="project-number">01</div><div><p class="eyebrow">NETWORKING / PRACTICAL</p><h3>Video streaming between two virtual machines</h3><p>Sent a video from one Ubuntu VM to another using VLC. Tested both UDP and RTP, then inspected the traffic in Wireshark.</p><div class="tags"><span>VLC</span><span>Wireshark</span><span>UDP + RTP</span></div></div><div class="project-result"><span class="status">Completed</span><p>Both streams played successfully. No obvious visual corruption or stuttering was observed during this test.</p><a href="#notes">Read the observations ↗</a></div></article>
+      <article class="project"><div class="project-number">02</div><div><p class="eyebrow">WEB / PERSONAL PROJECT</p><h3>A personal home on the web</h3><p>This website brings together HTML structure, CSS styling and JavaScript interaction in a small, responsive learning portfolio.</p><div class="tags"><span>HTML</span><span>CSS</span><span>JavaScript</span></div></div><div class="project-result"><span class="status outline">This website</span><p>A place to keep coursework visible and build on it over time.</p><a href="https://github.com/likeyooo/likeyooo.github.io">View the source ↗</a></div></article>
+    </section>
+    <section class="notes wrap section" id="notes"><p class="eyebrow">03 / LAB OBSERVATIONS</p><div class="section-grid"><h2>Behind<br>the picture.</h2><div class="observations"><article><span>01</span><div><h3>UDP carries the data.</h3><p>The captured UDP sample contained an 8-byte UDP header and 1,316 bytes of payload carrying MPEG-TS video data.</p></div></article><article><span>02</span><div><h3>RTP adds media context.</h3><p>The RTP capture exposed sequence numbers, timestamps and a source identifier (SSRC). In this experiment, RTP was carried over UDP.</p></div></article><article><span>03</span><div><h3>Observation comes before conclusions.</h3><p>Both methods produced a watchable video in this test. RTP does not by itself guarantee delivery or eliminate packet loss.</p></div></article></div></div></section>
+    <section class="contact wrap section"><p class="eyebrow">04 / KEEP EXPLORING</p><h2>More to learn.<br>More to build.</h2><a class="button" href="https://github.com/likeyooo">Find me on GitHub <span aria-hidden="true">↗</span></a></section>
+  </main>
+  <footer class="wrap footer"><span>© <span id="year">2026</span> Keyi Li</span><span>Built with HTML, CSS & JavaScript.</span><a href="#home">Back to top ↑</a></footer>
+</body>
+</html>
