@@ -15,13 +15,14 @@ const stickerLocations = [
   ['Flower', 'flower', 746, 444, 38, 37],
   ['Shelf star', 'shelf-star', 1325, 442, 37, 37],
   ['Photo', 'photo', 408, 266, 97, 115],
-  ['Leave a note', 'note', 632, 365, 63, 67]
+  ['Leave a note', 'note', 632, 365, 63, 67],
+  ['Keyi Li avatar', 'avatar', 1400, 245, 182, 639, 'webp']
 ];
 
 function addStickers() {
   const artWidth = 1671;
   const artHeight = 941;
-  stickerLocations.forEach(([name, asset, x, y, w, h]) => {
+  stickerLocations.forEach(([name, asset, x, y, w, h, format = 'png']) => {
     const isNote = name === 'Leave a note';
     const sticker = document.createElement(isNote ? 'a' : 'button');
     sticker.className = 'movable-sticker';
@@ -37,7 +38,7 @@ function addStickers() {
     }
     sticker.style.width = `${100 * w / artWidth}%`;
     sticker.style.height = `${100 * h / artHeight}%`;
-    sticker.style.backgroundImage = `url("stickers/${asset}.png")`;
+    sticker.style.backgroundImage = `url("stickers/${asset}.${format}")`;
 
     function place(left, top) {
       sticker.style.left = `${100 * left / artWidth}%`;
