@@ -8,7 +8,7 @@ main, footer { width: min(1440px, 100% - 2rem); margin-inline: auto; }
 .site-name span { font-size: .72em; margin-left: .4em; }
 .site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .25rem; }
 .site-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: .25rem .55rem; color: inherit; font-size: .9rem; text-decoration: none; border-radius: .35rem; }
-.site-nav a:hover, .site-nav a[aria-current="page"] { background: #e8dad0; }
+.site-nav a[aria-current="page"] { background: #e8dad0; }
 .site-nav a:focus-visible, .site-name:focus-visible { outline: 2px solid #17477b; outline-offset: 2px; }
 footer { color: #554b43; }
 .room { position: relative; border-radius: 1rem; overflow: hidden; background: #ddac80; }
@@ -372,4 +372,41 @@ article h3, article p { margin: 0 0 .35rem; }
  .objects a:focus-visible { outline-color: #17477b; }
  .objects .note-entry { font-size: inherit; }
  .js .objects .note-entry { display: grid; }
+}
+
+.site-nav a { --hover-surface: #f6eee4; }
+.site-nav a[aria-current="page"] { --hover-surface: #e8dad0; }
+.panel-bar button { --hover-surface: #f5e8d9; }
+.links a { --hover-surface: #eaf1f6; }
+.typewriter button { --hover-surface: #f0f0f0; background: var(--hover-surface); }
+.book-controls button { --hover-surface: #fffaf2; }
+.record-controls button { --hover-surface: #edf5f1; }
+.record-dialog article a { --hover-surface: #e1efeb; }
+.direct-view article, .record-dialog .panel-content article { --hover-surface: #fffaf2; }
+
+:is(.site-nav a, .links a, .record-dialog article a, .panel-bar button,
+    .typewriter button, .book-controls button, .record-controls button):not(:disabled) {
+ cursor: pointer;
+}
+@media (hover: hover) {
+ :is(.site-nav a, .links a, .record-dialog article a, .panel-bar button,
+     .typewriter button, .book-controls button, .record-controls button,
+     .direct-view article, .record-dialog .panel-content article):not(:disabled) {
+  transition: translate 150ms ease-out, box-shadow 150ms ease-out, background-color 150ms ease-out;
+ }
+ :is(.site-nav a, .links a, .record-dialog article a, .panel-bar button,
+     .typewriter button, .book-controls button, .record-controls button,
+     .direct-view article, .record-dialog .panel-content article):not(:disabled):hover {
+  translate: 0 -2px;
+  box-shadow: 0 5px 12px #29201533;
+  background-color: color-mix(in srgb, var(--hover-surface) 92%, black);
+ }
+}
+@media (prefers-reduced-motion: reduce) {
+ :is(.site-nav a, .links a, .record-dialog article a, .panel-bar button,
+     .typewriter button, .book-controls button, .record-controls button,
+     .direct-view article, .record-dialog .panel-content article):not(:disabled):hover {
+  transition: none;
+  translate: none;
+ }
 }
