@@ -351,9 +351,7 @@ function setUpBoardLanyard() {
     panel.classList.toggle('is-flipped', flipped);
     front.inert = flipped;
     back.inert = !flipped;
-    const x = flipped ? scene.clientWidth * .065 : 0;
-    const y = flipped ? -Math.min(scene.clientHeight * .035, 24) : 0;
-    draw(x, y);
+    draw(0, 0);
     (flipped ? returnButton : front).focus({ preventScroll: true });
   }
 
@@ -451,8 +449,7 @@ function setUpBoardLanyard() {
     cord.width = Math.round(scene.clientWidth * ratio);
     cord.height = Math.round(scene.clientHeight * ratio);
     ink?.setTransform(ratio, 0, 0, ratio, 0, 0);
-    if (flipped) draw(scene.clientWidth * .065, -Math.min(scene.clientHeight * .035, 24));
-    else draw(position.x, position.y, position.angle);
+    draw(position.x, position.y, position.angle);
   }).observe(scene);
 }
 
