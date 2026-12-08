@@ -22,7 +22,6 @@ footer { color: #554b43; }
 .objects a { position: absolute; border-radius: .35rem; display: grid; place-items: end center; text-decoration: none; color: transparent; font-weight: 700; }
 .objects a { z-index: 2; }
 .room:not(.is-focusing) .objects a:focus-visible { outline: 3px solid #17477b; outline-offset: -3px; }
-.room:not(.is-focusing) .objects a:hover { box-shadow: inset 0 0 13px #fff9e160; }
 .room.is-focusing .objects a { pointer-events: none; }
 .room.is-focusing .objects .note-entry { opacity: 0; }
 .resume { inset: 32% 63% 48% 30%; }
@@ -409,4 +408,88 @@ article h3, article p { margin: 0 0 .35rem; }
   transition: none;
   translate: none;
  }
+}
+
+.objects a { cursor: pointer; }
+@media (min-width: 661px) and (hover: hover) {
+ .objects a:not(.note-entry) {
+  inset: var(--object-inset);
+  transition: filter 150ms ease-out;
+ }
+ .objects a:not(.note-entry)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url("study.webp") no-repeat;
+  background-size: var(--object-scale);
+  background-position: var(--object-position);
+  clip-path: var(--object-outline);
+  opacity: 0;
+  transition: opacity 150ms ease-out, translate 150ms ease-out, filter 150ms ease-out;
+ }
+ .room:not(.is-focusing) .objects a:not(.note-entry):hover {
+  filter: drop-shadow(0 4px 4px #2f201659);
+ }
+ .room:not(.is-focusing) .objects a:not(.note-entry):hover::before {
+  opacity: 1;
+  translate: 0 -2px;
+  filter: brightness(.92);
+ }
+ .room.is-focusing .objects a::before { opacity: 0; transition: none; }
+ .objects .course {
+  --object-inset: 7.58065% 43.45455% 77.25806% 46.27273%;
+  --object-scale: 973.45133% 659.57447%;
+  --object-position: 51.57042% 8.93536%;
+  --object-outline: polygon(0.88496% 9.57447%, 6.19469% 0.00000%, 99.11504% 0.00000%, 100.00000% 100.00000%, 0.00000% 100.00000%);
+ }
+ .objects .experience {
+  --object-inset: 6.12903% 30.72727% 77.25806% 58.36364%;
+  --object-scale: 916.66667% 601.94175%;
+  --object-position: 65.51020% 7.35010%;
+  --object-outline: polygon(0.00000% 5.82524%, 5.83333% 0.00000%, 99.16667% 0.00000%, 100.00000% 100.00000%, 0.00000% 100.00000%);
+ }
+ .objects .activities {
+  --object-inset: 7.41935% 19.00000% 77.25806% 71.18182%;
+  --object-scale: 1018.51852% 652.63158%;
+  --object-position: 78.93145% 8.76190%;
+  --object-outline: polygon(0.00000% 7.36842%, 8.33333% 0.00000%, 99.07407% 0.00000%, 100.00000% 100.00000%, 0.00000% 100.00000%);
+ }
+ .objects .skills {
+  --object-inset: 31.29032% 22.18182% 53.06452% 67.27273%;
+  --object-scale: 948.27586% 639.17526%;
+  --object-position: 75.20325% 37.09369%;
+  --object-outline: polygon(0.00000% 6.18557%, 8.62069% 0.00000%, 98.27586% 0.00000%, 100.00000% 100.00000%, 0.00000% 100.00000%);
+ }
+ .objects .resume {
+  --object-inset: 23.22581% 63.18182% 48.70968% 30.18182%;
+  --object-scale: 1506.84932% 356.32184%;
+  --object-position: 32.32717% 32.28700%;
+  --object-outline: polygon(0.00000% 0.00000%, 20.54795% 0.00000%, 49.31507% 20.68966%, 78.08219% 0.00000%, 95.89041% 0.00000%, 58.90411% 28.73563%, 58.90411% 35.05747%, 97.26027% 35.05747%, 100.00000% 38.50575%, 100.00000% 97.12644%, 94.52055% 100.00000%, 12.32877% 100.00000%, 5.47945% 97.12644%, 5.47945% 38.50575%, 9.58904% 35.05747%, 39.72603% 35.05747%, 39.72603% 28.73563%);
+ }
+ .objects .projects {
+  --object-inset: 25.80645% 37.27273% 52.09677% 47.36364%;
+  --object-scale: 650.88757% 452.55474%;
+  --object-position: 55.96133% 33.12629%;
+  --object-outline: polygon(6.50888% 7.29927%, 10.05917% 3.64964%, 42.60355% 3.64964%, 45.56213% 0.00000%, 55.62130% 0.00000%, 56.80473% 3.64964%, 90.53254% 3.64964%, 94.08284% 8.02920%, 94.08284% 60.58394%, 100.00000% 72.26277%, 100.00000% 95.62044%, 98.22485% 100.00000%, 2.36686% 100.00000%, 0.00000% 97.08029%, 0.00000% 72.26277%, 6.50888% 59.85401%);
+ }
+ .objects .research {
+  --object-inset: 53.38710% 27.63636% 27.90323% 55.36364%;
+  --object-scale: 588.23529% 534.48276%;
+  --object-position: 66.70318% 65.67460%;
+  --object-outline: polygon(11.76471% 3.44828%, 14.97326% 0.00000%, 93.04813% 0.00000%, 95.18717% 4.31034%, 95.18717% 81.03448%, 99.46524% 92.24138%, 100.00000% 97.41379%, 97.86096% 100.00000%, 2.13904% 100.00000%, 0.00000% 96.55172%, 0.53476% 93.10345%, 8.55615% 81.03448%);
+ }
+}
+@media (max-width: 660px) and (hover: hover) {
+ .objects a { transition: translate 150ms ease-out, box-shadow 150ms ease-out, background-color 150ms ease-out; }
+ .room:not(.is-focusing) .objects a:hover {
+  translate: 0 -2px;
+  box-shadow: 0 5px 12px #29201533;
+  background-color: color-mix(in srgb, #fff8ed 92%, black);
+ }
+}
+@media (prefers-reduced-motion: reduce) {
+ .objects a, .objects a:not(.note-entry)::before { transition: none; }
+ .room:not(.is-focusing) .objects a:hover,
+ .room:not(.is-focusing) .objects a:not(.note-entry):hover::before { translate: none; }
 }
