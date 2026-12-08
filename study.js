@@ -116,6 +116,50 @@ function setUpNote() {
   });
 }
 
+function setUpResearchFolder() {
+  const papers = [...content.querySelectorAll('article')];
+  const folder = document.createElement('details');
+  folder.className = 'research-folder';
+  folder.open = true;
+
+  const cover = document.createElement('summary');
+  cover.textContent = 'Research folder';
+  const files = document.createElement('div');
+  files.className = 'folder-files';
+  files.setAttribute('role', 'group');
+  files.setAttribute('aria-label', 'Research documents');
+  folder.append(cover, files);
+  papers[0].before(folder);
+
+  const documents = papers.map((paper, index) => {
+    paper.id = `research-document-${index}`;
+    paper.hidden = true;
+    const file = document.createElement('button');
+    file.type = 'button';
+    file.className = 'folder-document';
+    file.textContent = paper.querySelector('h3').textContent;
+    file.setAttribute('aria-controls', paper.id);
+    file.setAttribute('aria-expanded', 'false');
+    files.append(file);
+    return file;
+  });
+
+  function openDocument(selected) {
+    documents.forEach((file, index) => {
+      const isSelected = index === selected;
+      file.setAttribute('aria-expanded', String(isSelected));
+      papers[index].hidden = !isSelected;
+    });
+  }
+
+  documents.forEach((file, index) => file.addEventListener('click', () => {
+    openDocument(file.getAttribute('aria-expanded') === 'true' ? -1 : index);
+  }));
+  folder.addEventListener('toggle', () => {
+    if (!folder.open) openDocument(-1);
+  });
+}
+
 function resetRoom() {
   if (!camera) return;
   const from = getComputedStyle(scene).transform;
@@ -245,7 +289,9 @@ if (directSection) {
     content.querySelector('h2').id = 'panel-heading';
     const isProjects = section.id === 'projects';
     dialog.classList.toggle('record-dialog', isProjects);
+    dialog.classList.toggle('research-dialog', section.id === 'research');
     if (isProjects) setUpRecords();
+    if (section.id === 'research') setUpResearchFolder();
     if (section.id === 'note') setUpNote();
     room.classList.add('is-focusing');
     const entry = entrances.findLast(link => link.hash === target && link.getClientRects().length);

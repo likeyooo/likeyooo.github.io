@@ -56,6 +56,59 @@ article h3, article p { margin: 0 0 .35rem; }
 .typewriter textarea { margin-top: .4rem; padding: .75rem; border: 1px solid #a49383; background: #fffaf2; color: #18243a; font: 1rem/1.55 ui-monospace, monospace; resize: vertical; }
 .typewriter button { padding: .5rem .75rem; font: inherit; cursor: pointer; }
 .typewriter .note-status { margin-bottom: 0; }
+.research-dialog { width: min(46rem, 100% - 2rem); }
+.research-dialog .panel-bar { z-index: 2; }
+.research-folder {
+ margin: 2rem 0 1rem;
+ position: relative;
+ border: 1px solid #9ebabb;
+ border-radius: 0 .75rem .75rem .75rem;
+ background: #e4efec;
+ box-shadow: 0 .4rem .7rem #24393b24;
+}
+.research-folder::before {
+ content: "";
+ position: absolute;
+ width: 34%;
+ height: .9rem;
+ bottom: 100%;
+ left: -1px;
+ border: 1px solid #9ebabb;
+ border-bottom: 0;
+ border-radius: .55rem .65rem 0 0;
+ background: #c6dfdc;
+}
+.research-folder summary {
+ cursor: pointer;
+ min-height: 44px;
+ padding: .65rem .9rem;
+ border-radius: inherit;
+ background: #c6dfdc;
+ font-weight: 750;
+}
+.research-folder[open] summary { border-radius: 0 .75rem 0 0; border-bottom: 1px solid #9ebabb; }
+.folder-files { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; padding: .8rem; }
+.folder-document {
+ min-height: 54px;
+ padding: .55rem .7rem;
+ border: 1px solid #c9c3b6;
+ border-left: .3rem solid #77a7a5;
+ border-radius: .25rem;
+ background: #fffaf2;
+ color: inherit;
+ font: inherit;
+ text-align: left;
+ cursor: pointer;
+}
+.folder-document:hover, .folder-document[aria-expanded="true"] { background: #f2e2ca; border-left-color: #a46930; }
+.research-folder summary:focus-visible, .folder-document:focus-visible { outline: 2px solid #17477b; outline-offset: 2px; }
+@media (max-width: 420px) {
+ .folder-files { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: no-preference) {
+ .research-folder[open] .folder-files { animation: reveal-files .3s ease-out; transform-origin: top; }
+ @keyframes reveal-files { from { opacity: 0; transform: perspective(550px) rotateX(-16deg) translateY(-.4rem); } }
+}
 .record-dialog { width: min(46rem, 100% - 2rem); background: #fffaf2ed; }
 .record-dialog::backdrop { background: #261c225e; }
 .record-dialog .panel-bar { z-index: 5; }
