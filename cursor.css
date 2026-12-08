@@ -1,0 +1,35 @@
+@media (hover: hover) and (pointer: fine) {
+ html.has-theme-cursor, html.has-theme-cursor * {
+  cursor: none !important;
+ }
+ .theme-cursor {
+  position: fixed;
+  z-index: 2147483647;
+  inset: 0 auto auto 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+ }
+ .theme-cursor::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  width: 48px;
+  height: 48px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: var(--green, #17477b);
+  transform: translate(-50%, -50%) scale(.25);
+  transition: transform 160ms ease-out, background-color 160ms ease-out, border-color 160ms ease-out;
+ }
+ .theme-cursor.is-over-control::before {
+  transform: translate(-50%, -50%) scale(1);
+  border-color: color-mix(in srgb, var(--green, #17477b) 58%, transparent);
+  background: transparent;
+ }
+}
+@media (prefers-reduced-motion: reduce) {
+ .theme-cursor::before { transition: none; }
+}
