@@ -276,66 +276,131 @@ function setUpRecords() {
 
 function setUpBoardLanyard() {
   const resume = room.querySelector('.objects .resume');
-  const card = resume.cloneNode(true);
-  card.className = 'board-lanyard';
-  card.draggable = false;
-  const felt = document.createElement('span');
-  felt.className = 'board-lanyard-felt';
-  felt.setAttribute('aria-hidden', 'true');
-  scene.append(felt, card);
+  const panel = document.createElement('div');
+  panel.className = 'board-badge';
+  panel.innerHTML = `
+    <span class="board-badge-felt" aria-hidden="true"></span>
+    <span class="board-badge-strap" aria-hidden="true"></span>
+    <span class="board-badge-strap" aria-hidden="true"></span>
+    <div class="board-badge-card">
+      <div class="board-badge-faces">
+        <button type="button" class="board-badge-front" aria-label="Flip ID card to view résumés"></button>
+        <div class="board-badge-back" inert>
+          <strong>Keyi Li</strong>
+          <div class="links"></div>
+          <button type="button" class="board-badge-return" aria-label="Show front of ID card">↶</button>
+        </div>
+      </div>
+    </div>`;
+  const straps = [...panel.querySelectorAll('.board-badge-strap')];
+  const card = panel.querySelector('.board-badge-card');
+  const front = panel.querySelector('.board-badge-front');
+  const back = panel.querySelector('.board-badge-back');
+  const returnButton = panel.querySelector('.board-badge-return');
+  for (const link of document.querySelectorAll('.library #resume .links a')) {
+    const pdf = link.cloneNode(true);
+    pdf.setAttribute('aria-label', link.textContent);
+    pdf.textContent = link.lang === 'zh' ? '中文简历' : 'English CV';
+    panel.querySelector('.links').append(pdf);
+  }
+  scene.append(panel);
   room.classList.add('has-board-lanyard');
-  entrances.push(card);
 
+  let flipped = false;
   let grab;
   let moved = false;
-  let swing;
-  const pose = (angle, stretch) => `rotate(${angle}deg) scaleY(${stretch})`;
+  let swing = 0;
+  let position = { x: 0, y: 0 };
+  const anchors = [[340 / 1100, 146 / 620], [395 / 1100, 146 / 620]];
 
-  card.addEventListener('pointerdown', event => {
+  function draw(x, y) {
+    position = { x, y };
+    const tilt = flipped ? 0 : Math.max(-55, Math.min(55, x / scene.clientWidth * 400));
+    card.style.transform = `translate(${x}px, ${y}px) rotate(${-tilt}deg)`;
+    const endX = card.offsetLeft + card.offsetWidth / 2 + x;
+    const endY = card.offsetTop + y;
+    straps.forEach((strap, index) => {
+      const [anchorX, anchorY] = anchors[index];
+      const dx = endX - anchorX * scene.clientWidth;
+      const dy = endY - anchorY * scene.clientHeight;
+      strap.style.height = `${Math.hypot(dx, dy)}px`;
+      strap.style.transform = `rotate(${Math.atan2(-dx, dy)}rad)`;
+    });
+  }
+
+  function flip(showBack) {
+    cancelAnimationFrame(swing);
+    flipped = showBack;
+    panel.classList.toggle('is-flipped', flipped);
+    front.inert = flipped;
+    back.inert = !flipped;
+    const x = flipped ? scene.clientWidth * .065 : 0;
+    const y = flipped ? -Math.min(scene.clientHeight * .035, 24) : 0;
+    draw(x, y);
+    (flipped ? returnButton : front).focus({ preventScroll: true });
+  }
+
+  front.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0) return;
-    swing?.cancel();
-    card.style.transform = '';
-    scene.classList.remove('is-lanyard-moving');
+    cancelAnimationFrame(swing);
     moved = false;
-    grab = { id: event.pointerId, x: event.clientX, y: event.clientY, angle: 0, stretch: 1 };
-    card.setPointerCapture(event.pointerId);
+    grab = { id: event.pointerId, x: event.clientX - position.x, y: event.clientY - position.y };
+    front.setPointerCapture(event.pointerId);
   });
-  card.addEventListener('pointermove', event => {
+  front.addEventListener('pointermove', event => {
     if (!grab || event.pointerId !== grab.id) return;
     const dx = event.clientX - grab.x;
     const dy = event.clientY - grab.y;
-    moved ||= Math.hypot(dx, dy) > 5;
+    moved ||= Math.hypot(dx - position.x, dy - position.y) > 4;
     if (!moved) return;
-    const reach = card.offsetHeight;
-    grab.angle = Math.max(-56, Math.min(56, -dx / reach * 85));
-    grab.stretch = Math.max(.83, Math.min(1.28, 1 + dy / reach * .62));
-    scene.classList.add('is-lanyard-moving');
-    card.style.transform = pose(grab.angle, grab.stretch);
+    const x = Math.max(-scene.clientWidth * .23, Math.min(scene.clientWidth * .33, dx));
+    const y = Math.max(-scene.clientHeight * .13, Math.min(scene.clientHeight * .28, dy));
+    panel.classList.add('is-dragging');
+    draw(x, y);
   });
 
   function release(event) {
     if (!grab || event.pointerId !== grab.id) return;
-    const { angle, stretch } = grab;
     grab = undefined;
-    card.style.transform = '';
-    if (!moved || reduceMotion.matches) {
-      scene.classList.remove('is-lanyard-moving');
+    panel.classList.remove('is-dragging');
+    if (!moved) return;
+    const { x, y } = position;
+    if (reduceMotion.matches) {
+      draw(0, 0);
       return;
     }
-    swing = card.animate([
-      { transform: pose(angle, stretch) },
-      { transform: pose(-angle * .36, 1), offset: .39 },
-      { transform: pose(angle * .13, 1), offset: .68 },
-      { transform: 'none' }
-    ], { duration: 860, easing: 'ease-out' });
-    swing.addEventListener('finish', () => scene.classList.remove('is-lanyard-moving'), { once: true });
+    const start = performance.now();
+    function settle(now) {
+      const t = (now - start) / 780;
+      if (t >= 1) {
+        draw(0, 0);
+        return;
+      }
+      const distance = (1 - t) ** 2 * Math.cos(t * Math.PI * 3);
+      draw(x * distance, y * distance);
+      swing = requestAnimationFrame(settle);
+    }
+    swing = requestAnimationFrame(settle);
   }
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-    card.addEventListener(type, release);
+    front.addEventListener(type, release);
   }
-  card.addEventListener('click', event => {
-    if (event.detail && moved) event.preventDefault();
+  front.addEventListener('click', event => {
+    if (!moved || event.detail === 0) flip(true);
   });
+  returnButton.addEventListener('click', () => flip(false));
+  resume.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    flip(true);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && flipped && !dialog.open) flip(false);
+  });
+  new ResizeObserver(() => {
+    if (flipped) draw(scene.clientWidth * .065, -Math.min(scene.clientHeight * .035, 24));
+    else draw(position.x, position.y);
+  }).observe(scene);
 }
 
 const bookSections = ['course', 'experience', 'activities', 'skills'];
