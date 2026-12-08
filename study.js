@@ -221,6 +221,8 @@ function setUpRecords() {
     const record = document.createElement('button');
     record.type = 'button';
     record.className = 'record';
+    record.style.setProperty('--record-slot', index - (projects.length - 1) / 2);
+    record.style.setProperty('--record-order', index);
     record.setAttribute('aria-controls', `project-record-${index}`);
     const label = document.createElement('span');
     label.textContent = project.querySelector('h3').textContent;
@@ -236,7 +238,6 @@ function setUpRecords() {
   function selectRecord(index) {
     selected = (index + records.length) % records.length;
     records.forEach((record, track) => {
-      record.dataset.depth = (track - selected + records.length) % records.length;
       record.setAttribute('aria-pressed', String(track === selected));
       projects[track].hidden = track !== selected;
     });
@@ -248,6 +249,25 @@ function setUpRecords() {
   previous.addEventListener('click', () => selectRecord(selected - 1));
   next.addEventListener('click', () => selectRecord(selected + 1));
   picker.addEventListener('change', () => selectRecord(Number(picker.value)));
+  let preview = -1;
+  function previewRecord(index) {
+    if (index === preview) return;
+    preview = index;
+    records.forEach((record, track) => {
+      record.dataset.preview = index < 0 ? 'rest' : track < index ? 'left' : track > index ? 'right' : 'active';
+    });
+  }
+  rack.addEventListener('pointermove', event => {
+    if (event.pointerType === 'touch') return;
+    previewRecord(records.indexOf(event.target.closest('.record')));
+  });
+  rack.addEventListener('pointerleave', () => previewRecord(-1));
+  rack.addEventListener('focusin', event => {
+    if (event.target.matches(':focus-visible')) previewRecord(records.indexOf(event.target));
+  });
+  rack.addEventListener('focusout', event => {
+    if (!rack.contains(event.relatedTarget)) previewRecord(-1);
+  });
   let touchStart;
   rack.addEventListener('touchstart', event => {
     touchStart = event.touches.length === 1 ? event.touches[0] : undefined;

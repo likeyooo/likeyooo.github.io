@@ -305,18 +305,23 @@ article h3, article p { margin: 0 0 .35rem; }
 .record-dialog::backdrop { background: #261c225e; }
 .record-dialog .panel-bar { z-index: 5; }
 .record-rack {
- --disc: clamp(6.4rem, 30vw, 11rem);
  position: relative;
- width: min(100%, calc(var(--disc) * 2.45));
- height: calc(var(--disc) * 1.22);
+ width: min(100%, 40rem);
+ height: clamp(6.4rem, 27vw, 13rem);
  margin-inline: auto;
  touch-action: pan-y;
+ container-type: inline-size;
 }
 .record {
+ --disc: min(27cqw, 10.75rem);
  --label: #e3a585;
+ --record-shift: 0px;
+ --record-rotation: calc(var(--record-slot) * -7deg);
  position: absolute;
- top: 10%;
- left: 4%;
+ z-index: calc(var(--record-order) + 1);
+ top: 8%;
+ left: 50%;
+ transform: translateX(calc(-50% + var(--record-slot) * 55% + var(--record-shift))) rotate(var(--record-rotation));
  display: grid;
  place-items: center;
  width: var(--disc);
@@ -330,10 +335,14 @@ article h3, article p { margin: 0 0 .35rem; }
  font: inherit;
  cursor: pointer;
 }
-.record[data-depth="0"] { z-index: 4; transform: translate(0, -6%); }
-.record[data-depth="1"] { z-index: 3; transform: translate(43%, 1%) rotate(7deg); }
-.record[data-depth="2"] { z-index: 2; transform: translate(85%, 6%) rotate(12deg); }
-.record[data-depth="3"] { z-index: 1; transform: translate(126%, 11%) rotate(17deg); }
+.record[data-preview="left"] { --record-shift: calc(var(--disc) * -.42); }
+.record[data-preview="right"] { --record-shift: calc(var(--disc) * .42); }
+.record[data-preview="active"] {
+ --record-rotation: 0deg;
+ z-index: 6;
+ translate: 0 -6%;
+ scale: 1.045;
+}
 .record:nth-child(2) { --label: #a3c1ee; }
 .record:nth-child(3) { --label: #d5bee7; }
 .record:nth-child(4) { --label: #ceda8f; }
@@ -351,7 +360,7 @@ article h3, article p { margin: 0 0 .35rem; }
  text-wrap: balance;
 }
 .record[aria-pressed="true"] { box-shadow: 0 0 0 3px #fffaf2, 0 .5rem .7rem #1d313766; }
-.record:hover { filter: brightness(1.12); }
+.record[data-preview="active"] { filter: brightness(1.08); }
 .record:focus-visible, .record-controls button:focus-visible { outline: 3px solid #17477b; outline-offset: 3px; }
 .record-controls { display: flex; justify-content: center; align-items: center; gap: .85rem; margin: .65rem 0; }
 .record-controls button { min-height: 44px; min-width: 44px; border: 1px solid #8bb6b4; border-radius: 50%; background: #edf5f1; color: inherit; font: inherit; cursor: pointer; }
@@ -361,7 +370,6 @@ article h3, article p { margin: 0 0 .35rem; }
 .record-dialog .panel-content article { background: #fffaf2; padding: .9rem .75rem; }
 .record-dialog article a { display: inline-flex; align-items: center; min-height: 44px; padding: .25rem .75rem; margin-top: .35rem; border-radius: .35rem; background: #e1efeb; font-weight: 650; }
 @media (prefers-reduced-motion: no-preference) {
- .record { transition: transform .42s cubic-bezier(.22,.75,.25,1), box-shadow .25s ease; }
  dialog[open] { animation: enter .23s ease-out; }
  @keyframes enter { from { opacity: 0; transform: translateY(.7rem) scale(.98); } }
 }
@@ -625,4 +633,20 @@ article h3, article p { margin: 0 0 .35rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
  .board-badge-faces { transition: transform 430ms ease-out; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+ .record {
+  transition: transform 360ms cubic-bezier(.24, 1.45, .43, 1),
+    translate 360ms cubic-bezier(.24, 1.45, .43, 1), scale 280ms ease-out, filter 160ms ease-out, box-shadow 220ms ease-out;
+ }
+ dialog[open] .record {
+  animation: record-arrive 530ms cubic-bezier(.2, .7, .28, 1) calc(var(--record-order) * 78ms) backwards;
+ }
+ @keyframes record-arrive {
+  0% { opacity: 0; scale: .36; translate: 0 18%; }
+  64% { opacity: 1; scale: 1.12; translate: 0 -5%; }
+  84% { scale: .96; translate: 0 1.5%; }
+  100% { scale: 1; translate: 0 0; }
+ }
 }
