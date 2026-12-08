@@ -493,3 +493,86 @@ article h3, article p { margin: 0 0 .35rem; }
  .room:not(.is-focusing) .objects a:hover,
  .room:not(.is-focusing) .objects a:not(.note-entry):hover::before { translate: none; }
 }
+
+.resume-lanyard {
+ display: grid;
+ place-items: start center;
+ min-height: 22rem;
+ margin: .75rem 0;
+ overflow: hidden;
+ border: 1px solid #77746d;
+ border-radius: .7rem;
+ background: repeating-linear-gradient(125deg, #676764, #676764 2px, #6a6a66 3px, #6a6a66 5px);
+}
+.lanyard-hanger {
+ display: grid;
+ justify-items: center;
+ width: 9.5rem;
+ transform-origin: top center;
+}
+.lanyard-strap {
+ width: 5.6rem;
+ height: 6rem;
+ position: relative;
+ background: linear-gradient(90deg, #d7b490, #ffe1bc 50%, #c79f79);
+ clip-path: polygon(0 0, 18% 0, 50% 74%, 82% 0, 100% 0, 60% 88%, 58% 100%, 42% 100%, 40% 88%);
+}
+.lanyard-card {
+ position: relative;
+ width: 100%;
+ height: 13.4rem;
+ border: 0;
+ padding: 0;
+ border-radius: .65rem;
+ background: none;
+ font: inherit;
+ cursor: grab;
+ perspective: 750px;
+ touch-action: none;
+}
+.lanyard-card::before {
+ content: "";
+ position: absolute;
+ z-index: 1;
+ top: -.43rem;
+ left: calc(50% - .38rem);
+ width: .76rem;
+ height: .82rem;
+ border-radius: .15rem;
+ background: linear-gradient(95deg, #827d73, #fff3db 53%, #a79b88);
+}
+.lanyard-card:active { cursor: grabbing; }
+.lanyard-card:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+.lanyard-faces { position: absolute; inset: 0; transform-style: preserve-3d; }
+.lanyard-card[aria-pressed="true"] .lanyard-faces { transform: rotateY(180deg); }
+.lanyard-front, .lanyard-back {
+ display: flex;
+ position: absolute;
+ inset: 0;
+ flex-direction: column;
+ justify-content: center;
+ align-items: center;
+ gap: .25rem;
+ backface-visibility: hidden;
+ border: 1px solid #f4dcc5;
+ background: #fff1df;
+ color: #18243a;
+ border-radius: .65rem;
+ box-shadow: 0 6px 14px #241d1b66;
+}
+.lanyard-front img {
+ width: 5.5rem;
+ height: 7rem;
+ object-fit: contain;
+ background: #e3eaf6;
+ border-radius: .4rem;
+ pointer-events: none;
+}
+.lanyard-back {
+ transform: rotateY(180deg);
+ background: #304c6d;
+ color: #fffaf2;
+}
+@media (prefers-reduced-motion: no-preference) {
+ .lanyard-faces { transition: transform 420ms ease-out; }
+}

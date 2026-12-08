@@ -274,6 +274,70 @@ function setUpRecords() {
   selectRecord(0);
 }
 
+function setUpResumeLanyard() {
+  const holder = document.createElement('div');
+  holder.className = 'resume-lanyard';
+  holder.innerHTML = `
+    <div class="lanyard-hanger">
+      <span class="lanyard-strap" aria-hidden="true"></span>
+      <button type="button" class="lanyard-card" aria-label="Flip résumé card" aria-pressed="false">
+        <span class="lanyard-faces" aria-hidden="true">
+          <span class="lanyard-front"><img src="stickers/avatar.webp" alt=""><strong>Keyi Li</strong><span>Résumé</span></span>
+          <span class="lanyard-back"><strong>Keyi Li</strong><span>中文简历</span><span>English résumé</span></span>
+        </span>
+      </button>
+    </div>`;
+  const links = content.querySelector('.links');
+  links.before(holder);
+  content.querySelector('p').textContent = 'Drag the card to swing it, or click to flip it. Choose a PDF below.';
+
+  const hanger = holder.querySelector('.lanyard-hanger');
+  const card = holder.querySelector('button');
+  let grab;
+  let moved = false;
+  let swing;
+  const pose = (x, y) => `translate(${x * .35}px, ${y}px) rotate(${-x * .28}deg)`;
+
+  card.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    swing?.cancel();
+    hanger.style.transform = '';
+    moved = false;
+    grab = { id: event.pointerId, startX: event.clientX, startY: event.clientY, x: 0, y: 0 };
+    card.setPointerCapture(event.pointerId);
+  });
+  card.addEventListener('pointermove', event => {
+    if (!grab || event.pointerId !== grab.id) return;
+    const dx = event.clientX - grab.startX;
+    const dy = event.clientY - grab.startY;
+    moved ||= Math.hypot(dx, dy) > 5;
+    if (!moved) return;
+    grab.x = Math.max(-85, Math.min(85, dx));
+    grab.y = Math.max(-22, Math.min(34, dy * .38));
+    hanger.style.transform = pose(grab.x, grab.y);
+  });
+  function release(event) {
+    if (!grab || event.pointerId !== grab.id) return;
+    const { x, y } = grab;
+    grab = undefined;
+    hanger.style.transform = '';
+    if (!moved || reduceMotion.matches) return;
+    swing = hanger.animate([
+      { transform: pose(x, y) },
+      { transform: pose(-x * .32, 0), offset: .43 },
+      { transform: pose(x * .12, 0), offset: .72 },
+      { transform: 'none' }
+    ], { duration: 720, easing: 'ease-out' });
+  }
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    card.addEventListener(type, release);
+  }
+  card.addEventListener('click', event => {
+    if (event.detail && moved) return;
+    card.setAttribute('aria-pressed', String(card.getAttribute('aria-pressed') === 'false'));
+  });
+}
+
 const bookSections = ['course', 'experience', 'activities', 'skills'];
 
 function setUpBook(sectionId) {
@@ -476,6 +540,7 @@ if (directSection) {
     if (isProjects) setUpRecords();
     if (section.id === 'research') setUpResearchFolder();
     if (section.id === 'note') setUpNote();
+    if (section.id === 'resume') setUpResumeLanyard();
     room.classList.add('is-focusing');
     const entry = entrances.findLast(link => link.hash === target && link.getClientRects().length);
     opener = entry;
