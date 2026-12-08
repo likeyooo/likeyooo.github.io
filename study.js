@@ -282,9 +282,9 @@ function setUpBoardLanyard() {
     <canvas class="board-badge-cord" aria-hidden="true"></canvas>
     <div class="board-badge-card">
       <div class="board-badge-faces">
-        <button type="button" class="board-badge-front" aria-label="Flip ID card to view résumés">
+        <button type="button" class="board-badge-front" aria-label="Flip ID card to view resumes">
           <span class="board-badge-portrait" aria-hidden="true"></span>
-          <span class="board-badge-name" aria-hidden="true">Résumé</span>
+          <span class="board-badge-name" aria-hidden="true">Resume</span>
         </button>
         <div class="board-badge-back" inert>
           <strong>Keyi Li</strong>
