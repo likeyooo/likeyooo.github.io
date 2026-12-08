@@ -33,3 +33,5 @@
 @media (prefers-reduced-motion: reduce) {
  .theme-cursor::before { transition: none; }
 }
+
+.tilt-inline { display: inline-block; }

@@ -14,6 +14,56 @@
   let targetY = 0;
   let previousTime = 0;
   let frame = 0;
+  let tilt;
+  const returning = new WeakMap();
+  const neutral = 'perspective(1000px) rotate3d(1, 0, 0, 0deg) scale(1)';
+
+  function resetTilt() {
+    if (!tilt) return;
+    const { control, animation, pose } = tilt;
+    tilt = undefined;
+    animation.cancel();
+    if (reducedMotion.matches || !control.isConnected) return;
+    const reset = control.animate([{ transform: pose }, { transform: neutral }], {
+      duration: 300,
+      easing: 'ease-out',
+      composite: 'add'
+    });
+    returning.set(control, reset);
+    reset.addEventListener('finish', () => {
+      if (returning.get(control) === reset) returning.delete(control);
+    }, { once: true });
+  }
+
+  function updateTilt(control, event) {
+    if (reducedMotion.matches || event.buttons) control = null;
+    if (control !== tilt?.control) {
+      resetTilt();
+      if (!control) return;
+      returning.get(control)?.cancel();
+      returning.delete(control);
+      if (getComputedStyle(control).display === 'inline') control.classList.add('tilt-inline');
+      const bounds = control.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) return;
+      const animation = control.animate([{ transform: neutral }, { transform: neutral }], {
+        duration: 1,
+        fill: 'both',
+        composite: 'add'
+      });
+      animation.pause();
+      animation.currentTime = 0;
+      tilt = { control, bounds, animation, pose: neutral };
+    }
+    if (!tilt) return;
+    const { bounds, animation } = tilt;
+    const across = 2 * (event.clientX - bounds.left) / bounds.width - 1;
+    const down = 2 * (event.clientY - bounds.top) / bounds.height - 1;
+    const radius = Math.hypot(across, down);
+    const angle = Math.min(radius, 1) * 8;
+    const axis = radius > .001 ? `${-down / radius}, ${across / radius}, 0` : '1, 0, 0';
+    tilt.pose = `perspective(1000px) rotate3d(${axis}, ${angle}deg) scale(1.02)`;
+    animation.effect.setKeyframes([{ transform: tilt.pose }, { transform: tilt.pose }]);
+  }
 
   function draw() {
     cursor.style.transform = `translate3d(${x}px, ${y}px, 0)`;
@@ -35,6 +85,7 @@
   }
 
   function hide() {
+    resetTilt();
     cursor.hidden = true;
     document.documentElement.classList.remove('has-theme-cursor');
     cancelAnimationFrame(frame);
@@ -48,8 +99,10 @@
     }
     const layer = document.querySelector('dialog:modal') || document.body;
     if (cursor.parentElement !== layer) layer.append(cursor);
-    const control = event.target instanceof Element ? event.target.closest(controls) : null;
-    cursor.classList.toggle('is-over-control', Boolean(control && !control.matches(':disabled, [aria-disabled="true"]')));
+    const candidate = event.target instanceof Element ? event.target.closest(controls) : null;
+    const control = candidate?.matches(':not(:disabled, [aria-disabled="true"])') ? candidate : null;
+    cursor.classList.toggle('is-over-control', Boolean(control));
+    updateTilt(control, event);
     targetX = event.clientX;
     targetY = event.clientY;
     if (cursor.hidden || reducedMotion.matches) {
@@ -69,10 +122,12 @@
   document.addEventListener('pointermove', move, { passive: true });
   document.addEventListener('pointerdown', event => {
     if (event.pointerType !== 'mouse') hide();
+    else resetTilt();
   }, { passive: true });
   document.documentElement.addEventListener('pointerleave', hide);
   window.addEventListener('blur', hide);
   precisePointer.addEventListener('change', hide);
+  reducedMotion.addEventListener('change', resetTilt);
   document.addEventListener('close', () => {
     if (cursor.parentElement !== document.body) {
       hide();
