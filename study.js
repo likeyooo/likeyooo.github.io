@@ -118,46 +118,68 @@ function setUpNote() {
 
 function setUpResearchFolder() {
   const papers = [...content.querySelectorAll('article')];
-  const folder = document.createElement('details');
+  const folder = document.createElement('div');
   folder.className = 'research-folder';
-  folder.open = true;
-
-  const cover = document.createElement('summary');
-  cover.textContent = 'Research folder';
-  const files = document.createElement('div');
-  files.className = 'folder-files';
-  files.setAttribute('role', 'group');
-  files.setAttribute('aria-label', 'Research documents');
-  folder.append(cover, files);
+  folder.innerHTML = `
+    <div class="folder-back" aria-hidden="true"></div>
+    <div class="folder-files" role="group" aria-label="Research documents"></div>
+    <button class="folder-cover" type="button" aria-expanded="false">Research folder</button>`;
   papers[0].before(folder);
 
+  const files = folder.querySelector('.folder-files');
+  const cover = folder.querySelector('.folder-cover');
+  let isOpen = false;
+  let selected = -1;
   const documents = papers.map((paper, index) => {
-    paper.id = `research-document-${index}`;
-    paper.hidden = true;
     const file = document.createElement('button');
+    const title = document.createElement('strong');
+    const summary = document.createElement('span');
     file.type = 'button';
     file.className = 'folder-document';
-    file.textContent = paper.querySelector('h3').textContent;
-    file.setAttribute('aria-controls', paper.id);
-    file.setAttribute('aria-expanded', 'false');
+    file.style.setProperty('--slot', index - (papers.length - 1) / 2);
+    title.textContent = paper.querySelector('h3').textContent;
+    summary.className = 'folder-document-summary';
+    summary.id = `research-preview-${index}`;
+    summary.textContent = paper.querySelector('p').textContent;
+    file.setAttribute('aria-controls', summary.id);
+    file.append(title, summary);
+    file.addEventListener('click', () => {
+      selected = selected === index ? -1 : index;
+      renderFolder();
+    });
     files.append(file);
+    paper.remove();
     return file;
   });
 
-  function openDocument(selected) {
+  function renderFolder() {
+    folder.dataset.open = String(isOpen);
+    folder.dataset.preview = String(selected >= 0);
+    cover.setAttribute('aria-expanded', String(isOpen));
     documents.forEach((file, index) => {
-      const isSelected = index === selected;
-      file.setAttribute('aria-expanded', String(isSelected));
-      papers[index].hidden = !isSelected;
+      file.disabled = !isOpen;
+      file.setAttribute('aria-expanded', String(index === selected));
     });
   }
 
-  documents.forEach((file, index) => file.addEventListener('click', () => {
-    openDocument(file.getAttribute('aria-expanded') === 'true' ? -1 : index);
-  }));
-  folder.addEventListener('toggle', () => {
-    if (!folder.open) openDocument(-1);
+  cover.addEventListener('click', () => {
+    isOpen = !isOpen;
+    selected = -1;
+    renderFolder();
   });
+  folder.addEventListener('click', event => {
+    if (event.target.closest('button')) return;
+    const previous = documents[selected];
+    if (previous) {
+      selected = -1;
+      previous.focus({ preventScroll: true });
+    } else {
+      isOpen = false;
+      cover.focus({ preventScroll: true });
+    }
+    renderFolder();
+  });
+  renderFolder();
 }
 
 function resetRoom() {
@@ -326,6 +348,14 @@ if (directSection) {
     const bounds = dialog.getBoundingClientRect();
     if (event.clientX < bounds.left || event.clientX > bounds.right ||
         event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+  });
+  dialog.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    const expanded = content.querySelector('.folder-document[aria-expanded="true"], .folder-cover[aria-expanded="true"]');
+    if (!expanded) return;
+    event.preventDefault();
+    expanded.click();
+    expanded.focus({ preventScroll: true });
   });
   dialog.addEventListener('close', () => {
     if (dialog.open) return;
