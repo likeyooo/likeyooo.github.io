@@ -530,18 +530,32 @@ article h3, article p { margin: 0 0 .35rem; }
  pointer-events: auto;
  cursor: pointer;
  touch-action: none;
- background: url("stickers/resume-card.webp") no-repeat center / 116% 115%;
+ background: #fafafa;
+ color: #242528;
  box-shadow: 0 .13rem .25rem #26222258;
 }
 .board-badge-front::before, .board-badge-back::before {
  content: "";
  position: absolute;
- top: -5%;
- left: 44%;
- width: 12%;
- height: 7%;
- border-radius: 22%;
- background: linear-gradient(90deg, #926e46, #e8c28a 44%, #8d6a43);
+ top: 5%;
+ left: 38%;
+ width: 24%;
+ height: 4.5%;
+ border-radius: 999px;
+ background: #191a1d;
+ pointer-events: none;
+}
+.board-badge-portrait {
+ position: absolute;
+ inset: 17% 9% 18%;
+ border-radius: 5%;
+ background: #e7e9ef url("stickers/resume-card.webp") no-repeat center 26% / 148% 222%;
+ pointer-events: none;
+}
+.board-badge-name {
+ position: absolute;
+ inset: auto 0 4%;
+ font: 650 clamp(4px, 1cqw, 14px)/1.1 system-ui, sans-serif;
  pointer-events: none;
 }
 .board-badge-front:active { cursor: grabbing; }
@@ -552,8 +566,8 @@ article h3, article p { margin: 0 0 .35rem; }
  justify-content: center;
  align-items: center;
  gap: 7%;
- background: #fff7ea;
- color: #18243a;
+ background: #fafafa;
+ color: #242528;
  transform: rotateY(180deg);
  box-shadow: 0 2px 8px #26222278;
  font-size: clamp(3px, .8cqw, 11px);
@@ -570,7 +584,7 @@ article h3, article p { margin: 0 0 .35rem; }
  padding: 0 .25em;
  border: 0;
  border-radius: .18em;
- background: #e8dac7;
+ background: #e5e6e8;
  color: inherit;
  font: inherit;
  cursor: pointer;

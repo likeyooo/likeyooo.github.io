@@ -282,7 +282,10 @@ function setUpBoardLanyard() {
     <canvas class="board-badge-cord" aria-hidden="true"></canvas>
     <div class="board-badge-card">
       <div class="board-badge-faces">
-        <button type="button" class="board-badge-front" aria-label="Flip ID card to view résumés"></button>
+        <button type="button" class="board-badge-front" aria-label="Flip ID card to view résumés">
+          <span class="board-badge-portrait" aria-hidden="true"></span>
+          <span class="board-badge-name" aria-hidden="true">Keyi Li</span>
+        </button>
         <div class="board-badge-back" inert>
           <strong>Keyi Li</strong>
           <div class="links"></div>
@@ -325,24 +328,45 @@ function setUpBoardLanyard() {
     const dy = endY - startY;
     const distance = Math.hypot(dx, dy);
     const slack = Math.min(width * .032, Math.max(0, height * .082 - distance) * .62);
-    const thickness = Math.max(2.5, width * .0048);
+    const thickness = Math.max(3, width * .0075);
+    const controlX = endX - Math.sin(angle) * distance * .2;
+    const controlY = endY - dy * .36 + slack * .3;
 
     ink.clearRect(0, 0, width, height);
     ink.beginPath();
     ink.moveTo(startX, startY);
     ink.bezierCurveTo(startX, startY + Math.max(6, dy * .52) + slack,
-      endX - Math.sin(angle) * distance * .2, endY - dy * .36 + slack * .3, endX, endY);
-    ink.lineCap = 'round';
-    ink.strokeStyle = '#a9815c';
-    ink.lineWidth = thickness + 1;
+      controlX, controlY, endX, endY);
+    ink.lineCap = 'butt';
+    ink.strokeStyle = '#111214';
+    ink.lineWidth = thickness + .6;
     ink.stroke();
-    ink.strokeStyle = '#efd0a7';
-    ink.lineWidth = thickness * .65;
+    ink.strokeStyle = '#28292b';
+    ink.lineWidth = thickness * .78;
     ink.stroke();
-    ink.fillStyle = '#b6874d';
+    ink.setLineDash([.65, Math.max(1, thickness * .16)]);
+    ink.strokeStyle = '#38393b';
+    ink.lineWidth = thickness * .58;
+    ink.stroke();
+    ink.setLineDash([]);
+
+    ink.save();
+    ink.translate(endX, endY);
+    ink.rotate(Math.atan2(controlX - endX, endY - controlY));
+    const metal = ink.createLinearGradient(-thickness, 0, thickness, 0);
+    metal.addColorStop(0, '#555a61');
+    metal.addColorStop(.38, '#c4c9d0');
+    metal.addColorStop(1, '#626970');
     ink.beginPath();
-    ink.arc(startX, startY, thickness * .85, 0, Math.PI * 2);
+    ink.roundRect(-thickness * .58, -thickness * 1.28, thickness * 1.16, thickness * .7, 1.4);
+    ink.fillStyle = metal;
     ink.fill();
+    ink.strokeStyle = '#c4c9d0';
+    ink.lineWidth = Math.max(.7, thickness * .13);
+    ink.beginPath();
+    ink.ellipse(0, -thickness * .17, thickness * .25, thickness * .5, 0, 0, Math.PI * 2);
+    ink.stroke();
+    ink.restore();
   }
 
   function flip(showBack) {
