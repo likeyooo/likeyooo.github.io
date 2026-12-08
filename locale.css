@@ -1,0 +1,70 @@
+.language-switch {
+ display: inline-flex;
+ gap: .2rem;
+ align-items: center;
+ flex: none;
+ font: 650 .82rem/1.1 system-ui, sans-serif;
+}
+.language-switch a {
+ display: inline-grid;
+ place-items: center;
+ min-width: 40px;
+ min-height: 36px;
+ padding: .3rem;
+ border-radius: .35rem;
+ text-decoration: none;
+ color: inherit;
+}
+.language-switch a[aria-current="true"] { background: #e8dad0; }
+.language-switch a:hover { background: #e8dad0; text-decoration: none; }
+.panel-bar { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.header > .language-switch { margin-inline-start: .75rem; }
+@media (max-width: 600px) {
+ .header > .language-switch { margin-inline-start: 0; }
+}
+html[lang="zh-CN"] .hero h1 { letter-spacing: 0; font-size: clamp(2.5rem, 5vw, 4.5rem); }
+html[lang="zh-CN"] .note-label,
+html[lang="zh-CN"] .hero h1 em { font-style: normal; }
+
+.scene-language {
+ position: absolute;
+ inset: 0;
+ z-index: 3;
+ pointer-events: none;
+ container-type: inline-size;
+}
+.scene-language span {
+ position: absolute;
+ display: grid;
+ place-items: center;
+ font-size: 1.55cqw;
+ line-height: 1;
+ font-weight: 780;
+ white-space: nowrap;
+ border-radius: .1em;
+}
+.scene-experience {
+ inset: 7.7% 30.9% 85.75% 59.6%;
+ color: #fff;
+ background: #517db8;
+}
+.scene-activities {
+ inset: 8.9% 19.55% 86.75% 72.2%;
+ color: #fff;
+ background: #7a806e;
+}
+.scene-projects {
+ inset: 30.7% 39.8% 65% 50.45%;
+ color: #22170e;
+ background: linear-gradient(#eedbbb, #f3dfc0);
+}
+.scene-skills {
+ inset: 32.5% 22.9% 63.25% 69.5%;
+ color: #172945;
+ background: #f9e2c5;
+}
+.scene-research {
+ inset: 55.1% 32.1% 38.9% 59.3%;
+ color: #152745;
+ background: #e5ebfb;
+}

@@ -1,3 +1,4 @@
+const { chinese, text: localize, translateTree } = window.portfolioLocale;
 const dialog = document.querySelector('dialog');
 const content = dialog.querySelector('.panel-content');
 const close = dialog.querySelector('button');
@@ -30,11 +31,11 @@ function addStickers() {
       sticker.href = '#note';
       sticker.draggable = false;
       sticker.classList.add('movable-note');
-      sticker.textContent = name;
+      sticker.textContent = localize(name);
       entrances.push(sticker);
     } else {
       sticker.type = 'button';
-      sticker.setAttribute('aria-label', `${name}. Drag or use arrow keys to move.`);
+      sticker.setAttribute('aria-label', chinese ? `${localize(name)}。拖动或用方向键移动。` : `${name}. Drag or use arrow keys to move.`);
     }
     sticker.style.width = `${100 * w / artWidth}%`;
     sticker.style.height = `${100 * h / artHeight}%`;
@@ -98,20 +99,20 @@ function setUpNote() {
   try {
     message.value = localStorage.getItem('study-visitor-note') || '';
   } catch {
-    status.textContent = 'Browser storage is unavailable.';
+    status.textContent = localize('Browser storage is unavailable.');
   }
   form.addEventListener('submit', event => {
     event.preventDefault();
     if (!message.value.trim()) {
-      status.textContent = 'Type a note before saving.';
+      status.textContent = localize('Type a note before saving.');
       message.focus();
       return;
     }
     try {
       localStorage.setItem('study-visitor-note', message.value);
-      status.textContent = 'Note saved on this device.';
+      status.textContent = localize('Note saved on this device.');
     } catch {
-      status.textContent = 'This browser could not save your note.';
+      status.textContent = localize('This browser could not save your note.');
     }
   });
 }
@@ -325,6 +326,7 @@ function setUpBoardLanyard() {
     pdf.textContent = link.lang === 'zh' ? '中文简历' : 'English CV';
     panel.querySelector('.links').append(pdf);
   }
+  translateTree(panel);
   scene.append(panel);
   room.classList.add('has-board-lanyard');
 
@@ -607,9 +609,9 @@ function setUpBook(sectionId) {
     spread.replaceChildren(left, right);
     previous.disabled = position === 0;
     next.disabled = position === last();
-    next.textContent = position === 0 ? 'Open book →' : '→';
-    next.setAttribute('aria-label', position === 0 ? 'Open book' : 'Next page');
-    status.textContent = position === 0 ? 'Cover' : `${position} / ${last()}`;
+    next.textContent = position === 0 ? localize('Open book →') : '→';
+    next.setAttribute('aria-label', localize(position === 0 ? 'Open book' : 'Next page'));
+    status.textContent = position === 0 ? localize('Cover') : `${position} / ${last()}`;
   }
 
   function turn(direction) {
@@ -710,7 +712,7 @@ if (directSection) {
     articleHeading.textContent = oldArticleHeading.textContent;
     oldArticleHeading.replaceWith(articleHeading);
   }
-  document.title = `${heading.textContent} | Keyi Li`;
+  document.title = `${heading.textContent} | ${chinese ? '李柯仪' : 'Keyi Li'}`;
 } else if (typeof dialog.showModal === 'function') {
   document.documentElement.classList.add('js');
   navigation[0].setAttribute('aria-current', 'page');
@@ -740,6 +742,7 @@ if (directSection) {
     if (isProjects) setUpRecords();
     if (section.id === 'research') setUpResearchFolder();
     if (section.id === 'note') setUpNote();
+    translateTree(content);
     room.classList.add('is-focusing');
     const entry = entrances.findLast(link => link.hash === target && link.getClientRects().length);
     opener = entry;
