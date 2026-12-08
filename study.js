@@ -1,6 +1,24 @@
 const dialog = document.querySelector('dialog');
 const content = dialog.querySelector('.panel-content');
 const close = dialog.querySelector('button');
+const room = document.querySelector('.room');
+const scene = room.querySelector('img');
+const entrances = [...room.querySelectorAll('.objects a')];
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let camera;
+
+function resetRoom() {
+  if (!camera) return;
+  const from = getComputedStyle(scene).transform;
+  camera.cancel();
+  camera = undefined;
+  if (!reduceMotion.matches) {
+    scene.animate([{ transform: from }, { transform: 'none' }], {
+      duration: 320,
+      easing: 'ease-out'
+    });
+  }
+}
 
 function setUpRecords() {
   const projects = [...content.querySelectorAll('article')];
@@ -34,6 +52,7 @@ function setUpRecords() {
   function selectRecord(index) {
     selected = (index + records.length) % records.length;
     records.forEach((record, track) => {
+      record.dataset.depth = (track - selected + records.length) % records.length;
       record.setAttribute('aria-pressed', String(track === selected));
       projects[track].hidden = track !== selected;
     });
@@ -57,9 +76,11 @@ function setUpRecords() {
 if (typeof dialog.showModal === 'function') {
   document.documentElement.classList.add('js');
 
-  function showSection() {
+  async function showSection() {
+    const target = location.hash;
+    resetRoom();
     const section = [...document.querySelectorAll('.library section')]
-      .find(item => '#' + item.id === location.hash);
+      .find(item => '#' + item.id === target);
 
     if (!section) {
       if (dialog.open) dialog.close();
@@ -71,13 +92,42 @@ if (typeof dialog.showModal === 'function') {
     const isProjects = section.id === 'projects';
     dialog.classList.toggle('record-dialog', isProjects);
     if (isProjects) setUpRecords();
+    const entry = entrances.find(link => link.hash === target);
+    if (!dialog.open && entry && !reduceMotion.matches && getComputedStyle(entry).position === 'absolute') {
+      const image = scene.getBoundingClientRect();
+      const item = entry.getBoundingClientRect();
+      const x = item.left + item.width / 2 - image.left;
+      const y = item.top + item.height / 2 - image.top;
+      const zoom = 1.48;
+      const translateX = Math.min(0, Math.max(image.width * (1 - zoom), image.width / 2 - zoom * x));
+      const translateY = Math.min(0, Math.max(image.height * (1 - zoom), image.height / 2 - zoom * y));
+      const motion = scene.animate([
+        { transform: 'none' },
+        { transform: `translate(${translateX}px, ${translateY}px) scale(${zoom})` }
+      ], { duration: 410, easing: 'cubic-bezier(.22,.75,.25,1)', fill: 'forwards' });
+      camera = motion;
+      try {
+        await motion.finished;
+      } catch {
+        return;
+      }
+      if (location.hash !== target) return;
+    }
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
   }
 
   close.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', event => {
+    if (event.target !== dialog) return;
+    const bounds = dialog.getBoundingClientRect();
+    if (event.clientX < bounds.left || event.clientX > bounds.right ||
+        event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+  });
   dialog.addEventListener('close', () => {
-    if (!dialog.open && location.hash) history.replaceState(null, '', location.pathname + location.search);
+    if (dialog.open) return;
+    resetRoom();
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   });
   window.addEventListener('hashchange', showSection);
   showSection();
