@@ -121,9 +121,9 @@ function setUpResearchFolder() {
   const folder = document.createElement('div');
   folder.className = 'research-folder';
   folder.innerHTML = `
-    <div class="folder-back" aria-hidden="true"></div>
+    <div class="folder-back" aria-hidden="true"><span class="folder-tab">Research folder</span></div>
     <div class="folder-files" role="group" aria-label="Research documents"></div>
-    <button class="folder-cover" type="button" aria-expanded="false">Research folder</button>`;
+    <button class="folder-cover" type="button" aria-label="Research folder" aria-expanded="false"></button>`;
   papers[0].before(folder);
 
   const files = folder.querySelector('.folder-files');
@@ -133,16 +133,22 @@ function setUpResearchFolder() {
   const documents = papers.map((paper, index) => {
     const file = document.createElement('button');
     const title = document.createElement('strong');
-    const summary = document.createElement('span');
+    const details = document.createElement('span');
     file.type = 'button';
     file.className = 'folder-document';
     file.style.setProperty('--slot', index - (papers.length - 1) / 2);
     title.textContent = paper.querySelector('h3').textContent;
-    summary.className = 'folder-document-summary';
-    summary.id = `research-preview-${index}`;
-    summary.textContent = paper.querySelector('p').textContent;
-    file.setAttribute('aria-controls', summary.id);
-    file.append(title, summary);
+    details.className = 'folder-document-details';
+    details.id = `research-preview-${index}`;
+    for (const paragraph of paper.querySelectorAll('p')) {
+      const entry = document.createElement('span');
+      entry.append(...paragraph.childNodes);
+      details.append(entry);
+    }
+    title.id = `research-title-${index}`;
+    file.setAttribute('aria-labelledby', title.id);
+    file.setAttribute('aria-controls', details.id);
+    file.append(title, details);
     file.addEventListener('click', () => {
       selected = selected === index ? -1 : index;
       renderFolder();
