@@ -274,6 +274,158 @@ function setUpRecords() {
   selectRecord(0);
 }
 
+const bookSections = ['course', 'experience', 'activities', 'skills'];
+
+function setUpBook(sectionId) {
+  const heading = content.querySelector('h2');
+  const title = heading.textContent;
+  heading.classList.add('visually-hidden');
+  const book = document.createElement('div');
+  book.className = `book book--${sectionId}`;
+  book.innerHTML = `
+    <div class="book-spread" data-cover="true"></div>
+    <div class="book-controls">
+      <button type="button" aria-label="Previous page">←</button>
+      <span role="status"></span>
+      <button type="button" aria-label="Open book">Open book →</button>
+    </div>`;
+  const spread = book.querySelector('.book-spread');
+  const [previous, next] = book.querySelectorAll('button');
+  const status = book.querySelector('[role="status"]');
+  const narrow = matchMedia('(max-width: 560px)');
+
+  function makePage(...nodes) {
+    const page = document.createElement('div');
+    page.className = 'book-page';
+    page.append(...nodes);
+    return page;
+  }
+
+  function makeCover() {
+    const name = document.createElement('p');
+    name.textContent = 'Keyi Li';
+    const coverTitle = document.createElement('p');
+    coverTitle.textContent = title;
+    const cover = makePage(name, coverTitle);
+    cover.classList.add('book-cover');
+    return cover;
+  }
+
+  const items = [...content.children].filter(item => item !== heading);
+  items.forEach(item => item.remove());
+  const pages = sectionId === 'skills'
+    ? [...items[0].children].map(item => {
+        const topic = document.createElement('h3');
+        topic.textContent = item.querySelector('strong').textContent;
+        const description = document.createElement('p');
+        description.textContent = item.textContent.slice(topic.textContent.length).replace(/^\s*·\s*/, '');
+        return makePage(topic, description);
+      })
+    : items.map(item => makePage(item));
+  content.append(book);
+
+  let position = 0;
+  let animatedLeaf;
+  let dragStart;
+  let swiped = false;
+  const last = () => Math.ceil(pages.length / (narrow.matches ? 1 : 2));
+
+  function faces(index) {
+    if (index === 0) return [makePage(), makeCover()];
+    const start = (index - 1) * (narrow.matches ? 1 : 2);
+    return narrow.matches
+      ? [makePage(), pages[start].cloneNode(true)]
+      : [pages[start].cloneNode(true), pages[start + 1]?.cloneNode(true) ?? makePage()];
+  }
+
+  function render() {
+    const [left, right] = faces(position);
+    spread.dataset.cover = String(position === 0);
+    spread.replaceChildren(left, right);
+    previous.disabled = position === 0;
+    next.disabled = position === last();
+    next.textContent = position === 0 ? 'Open book →' : '→';
+    next.setAttribute('aria-label', position === 0 ? 'Open book' : 'Next page');
+    status.textContent = position === 0 ? 'Cover' : `${position} / ${last()}`;
+  }
+
+  function turn(direction) {
+    const target = position + direction;
+    if (target < 0 || target > last() || animatedLeaf) return;
+    const [oldLeft, oldRight] = faces(position);
+    const [newLeft, newRight] = faces(target);
+    const restoreFocus = document.activeElement === previous || document.activeElement === next;
+    position = target;
+    render();
+    if (restoreFocus) (direction > 0 || previous.disabled ? (next.disabled ? previous : next) : previous).focus();
+    if (reduceMotion.matches) return;
+
+    const forwards = direction > 0;
+    const single = narrow.matches;
+    if (single && !forwards) spread.replaceChildren(makePage(), oldRight.cloneNode(true));
+    if (!single && forwards) spread.firstElementChild.replaceWith(oldLeft.cloneNode(true));
+    if (!single && !forwards) spread.lastElementChild.replaceWith(oldRight.cloneNode(true));
+    const leaf = document.createElement('div');
+    leaf.className = `book-leaf ${forwards ? 'book-leaf--forward' : 'book-leaf--back'}`;
+    leaf.inert = true;
+    leaf.setAttribute('aria-hidden', 'true');
+    const front = single ? (forwards ? oldRight : newRight) : (forwards ? oldRight : oldLeft);
+    const back = single ? makePage() : (forwards ? newLeft : newRight);
+    leaf.append(front, back);
+    animatedLeaf = leaf;
+    spread.append(leaf);
+    const angle = forwards ? -180 : 180;
+    const frames = single && !forwards
+      ? [{ transform: 'rotateY(-180deg)' }, { transform: 'rotateY(0deg)' }]
+      : [{ transform: 'rotateY(0deg)' }, { transform: `rotateY(${angle}deg)` }];
+    leaf.animate(frames, {
+      duration: 570,
+      easing: 'cubic-bezier(.3,.63,.42,1)'
+    }).finished.then(() => {
+      animatedLeaf = undefined;
+      render();
+    });
+  }
+
+  previous.addEventListener('click', () => turn(-1));
+  next.addEventListener('click', () => turn(1));
+  book.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+    event.preventDefault();
+    turn(event.key === 'ArrowRight' ? 1 : -1);
+  });
+  spread.addEventListener('pointerdown', event => {
+    if (!event.isPrimary) return;
+    swiped = false;
+    dragStart = [event.clientX, event.clientY];
+  });
+  spread.addEventListener('pointercancel', () => { dragStart = undefined; });
+  spread.addEventListener('pointerup', event => {
+    if (!dragStart) return;
+    const dx = event.clientX - dragStart[0];
+    const dy = event.clientY - dragStart[1];
+    dragStart = undefined;
+    swiped = Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy);
+    if (swiped) turn(dx < 0 ? 1 : -1);
+  });
+  spread.addEventListener('click', event => {
+    if (swiped) {
+      event.preventDefault();
+      return;
+    }
+    if (event.target.closest('a') || !event.target.closest('.book-page')) return;
+    turn(event.target.closest('.book-page') === spread.firstElementChild ? -1 : 1);
+  });
+  // Preserve the current page when switching between spreads and single pages.
+  const resize = () => {
+    if (position) position = narrow.matches ? position * 2 - 1 : Math.ceil(position / 2);
+    if (!animatedLeaf) render();
+  };
+  narrow.addEventListener('change', resize);
+  dialog.addEventListener('close', () => narrow.removeEventListener('change', resize), { once: true });
+  render();
+}
+
 const navigation = [...document.querySelectorAll('.site-nav a')];
 const view = new URLSearchParams(location.search).get('view');
 const directLink = navigation.find(link => new URL(link.href).searchParams.get('view') === view);
@@ -316,6 +468,9 @@ if (directSection) {
     content.innerHTML = section.innerHTML;
     content.querySelector('h2').id = 'panel-heading';
     const isProjects = section.id === 'projects';
+    const isBook = bookSections.includes(section.id);
+    dialog.classList.toggle('book-dialog', isBook);
+    if (isBook) setUpBook(section.id);
     dialog.classList.toggle('record-dialog', isProjects);
     dialog.classList.toggle('research-dialog', section.id === 'research');
     if (isProjects) setUpRecords();
