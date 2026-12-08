@@ -537,14 +537,34 @@ article h3, article p { margin: 0 0 .35rem; }
 .board-badge-front::before, .board-badge-back::before {
  content: "";
  position: absolute;
- top: 5%;
- left: 38%;
- width: 24%;
- height: 4.5%;
+ top: calc(5% / var(--hardware-scale, 1));
+ left: 50%;
+ width: calc(24% / var(--hardware-scale, 1));
+ height: calc(4.9% / var(--hardware-scale, 1));
  border-radius: 999px;
- background: #191a1d;
+ translate: -50% 0;
+ background: linear-gradient(#101113, #242529);
+ box-shadow: inset 0 1px 1px #0009;
  pointer-events: none;
 }
+.board-badge-front::after, .board-badge-back::after {
+ content: "";
+ position: absolute;
+ top: calc(-8.8% / var(--hardware-scale, 1));
+ left: 50%;
+ width: calc(10% / var(--hardware-scale, 1));
+ height: calc(17.7% / var(--hardware-scale, 1));
+ translate: -50% 0;
+ rotate: -17deg;
+ border: calc(clamp(.6px, .16cqw, 2.2px) / var(--hardware-scale, 1)) solid #aeb7be;
+ border-top-color: #fafcfd;
+ border-left-color: #e5ebef;
+ border-right-color: #646e78;
+ border-radius: 50%;
+ box-shadow: .035em .045em .055em #0007;
+ pointer-events: none;
+}
+.board-badge-back { --hardware-scale: var(--badge-enlargement, 1); }
 .board-badge-portrait {
  position: absolute;
  inset: 17% 9% 18%;

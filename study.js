@@ -361,11 +361,26 @@ function setUpBoardLanyard() {
     ink.roundRect(-thickness * .58, -thickness * 1.28, thickness * 1.16, thickness * .7, 1.4);
     ink.fillStyle = metal;
     ink.fill();
-    ink.strokeStyle = '#c4c9d0';
-    ink.lineWidth = Math.max(.7, thickness * .13);
-    ink.beginPath();
-    ink.ellipse(0, -thickness * .17, thickness * .25, thickness * .5, 0, 0, Math.PI * 2);
+    ink.strokeStyle = '#cfdae3';
+    ink.lineWidth = Math.max(.55, thickness * .085);
     ink.stroke();
+    ink.restore();
+
+    const pinRadius = Math.max(2.4, thickness * .68);
+    ink.save();
+    ink.shadowColor = '#242120a8';
+    ink.shadowBlur = pinRadius * .78;
+    ink.shadowOffsetY = pinRadius * .32;
+    ink.beginPath();
+    ink.arc(startX, startY, pinRadius, 0, Math.PI * 2);
+    const pin = ink.createRadialGradient(
+      startX - pinRadius * .34, startY - pinRadius * .4, pinRadius * .08,
+      startX, startY, pinRadius);
+    pin.addColorStop(0, '#fff2cb');
+    pin.addColorStop(.52, '#dfb16a');
+    pin.addColorStop(1, '#916032');
+    ink.fillStyle = pin;
+    ink.fill();
     ink.restore();
   }
 
