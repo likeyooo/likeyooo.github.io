@@ -9,27 +9,25 @@ let camera;
 let opener;
 
 const stickerLocations = [
-  ['Star', 631, 261, 58, 58, 'polygon(3% 75%, 11% 51%, 19% 21%, 39% 23%, 63% 3%, 80% 5%, 84% 26%, 80% 42%, 98% 62%, 97% 77%, 79% 86%, 72% 99%, 52% 96%, 39% 78%, 16% 82%)'],
-  ['Cloud', 413, 420, 71, 55, 'polygon(3% 64%, 8% 42%, 26% 32%, 33% 15%, 45% 5%, 65% 4%, 78% 14%, 85% 32%, 95% 41%, 99% 62%, 92% 78%, 77% 87%, 58% 84%, 43% 98%, 21% 99%, 8% 88%)'],
-  ['Rainbow', 625, 459, 67, 46, 'polygon(3% 83%, 8% 59%, 20% 32%, 40% 14%, 60% 2%, 79% 8%, 92% 23%, 98% 37%, 82% 62%, 73% 49%, 66% 44%, 57% 45%, 50% 53%, 44% 65%, 40% 79%, 35% 90%, 16% 93%)'],
-  ['Flower', 746, 444, 38, 37, 'polygon(37% 3%, 61% 3%, 68% 19%, 88% 18%, 98% 38%, 95% 54%, 82% 61%, 85% 83%, 70% 97%, 51% 89%, 32% 98%, 16% 86%, 17% 66%, 4% 55%, 3% 36%, 15% 22%, 33% 22%)', 1150],
-  ['Shelf star', 1325, 442, 37, 37, 'polygon(41% 3%, 60% 1%, 71% 28%, 94% 33%, 99% 49%, 84% 66%, 83% 88%, 67% 100%, 49% 84%, 25% 90%, 10% 77%, 20% 55%, 2% 39%, 10% 24%, 31% 24%)', 1200],
-  ['Photo', 408, 266, 97, 115, 'polygon(0% 13%, 30% 8%, 32% 2%, 44% 0%, 52% 5%, 81% 4%, 99% 84%, 17% 100%)'],
-  ['Leave a note', 632, 365, 63, 67, 'polygon(10% 14%, 36% 16%, 44% 3%, 57% 1%, 66% 13%, 96% 17%, 91% 99%, 1% 94%)']
+  ['Star', 'star', 631, 261, 58, 58],
+  ['Cloud', 'cloud', 413, 420, 71, 55],
+  ['Rainbow', 'rainbow', 625, 459, 67, 46],
+  ['Flower', 'flower', 746, 444, 38, 37],
+  ['Shelf star', 'shelf-star', 1325, 442, 37, 37],
+  ['Photo', 'photo', 408, 266, 97, 115],
+  ['Leave a note', 'note', 632, 365, 63, 67]
 ];
 
 function addStickers() {
   const artWidth = 1671;
   const artHeight = 941;
-  stickerLocations.forEach(([name, x, y, w, h, outline, sampleX]) => {
-    const patch = document.createElement('span');
+  stickerLocations.forEach(([name, asset, x, y, w, h]) => {
     const isNote = name === 'Leave a note';
     const sticker = document.createElement(isNote ? 'a' : 'button');
-    patch.className = sampleX ? 'sticker-patch' : 'sticker-patch felt-patch';
-    if (!sampleX) patch.style.setProperty('--felt-lightness', `${51 - (y - 265) * .045}%`);
     sticker.className = 'movable-sticker';
     if (isNote) {
       sticker.href = '#note';
+      sticker.draggable = false;
       sticker.classList.add('movable-note');
       sticker.textContent = name;
       entrances.push(sticker);
@@ -37,15 +35,9 @@ function addStickers() {
       sticker.type = 'button';
       sticker.setAttribute('aria-label', `${name}. Drag or use arrow keys to move.`);
     }
-    sticker.style.setProperty('--cutout', outline);
-    patch.setAttribute('aria-hidden', 'true');
-
-    function setCrop(element, cropX, cropY) {
-      element.style.width = `${100 * w / artWidth}%`;
-      element.style.height = `${100 * h / artHeight}%`;
-      element.style.backgroundSize = `${100 * artWidth / w}% ${100 * artHeight / h}%`;
-      element.style.backgroundPosition = `${100 * cropX / (artWidth - w)}% ${100 * cropY / (artHeight - h)}%`;
-    }
+    sticker.style.width = `${100 * w / artWidth}%`;
+    sticker.style.height = `${100 * h / artHeight}%`;
+    sticker.style.backgroundImage = `url("stickers/${asset}.png")`;
 
     function place(left, top) {
       sticker.style.left = `${100 * left / artWidth}%`;
@@ -57,23 +49,18 @@ function addStickers() {
     function move(nextX, nextY) {
       left = Math.min(artWidth - w, Math.max(0, nextX));
       top = Math.min(artHeight - h, Math.max(0, nextY));
-      const atOrigin = Math.abs(left - x) < 2 && Math.abs(top - y) < 2;
-      patch.hidden = atOrigin;
-      sticker.classList.toggle('is-moved', !atOrigin);
       place(left, top);
     }
 
-    patch.style.left = `${100 * x / artWidth}%`;
-    patch.style.top = `${100 * y / artHeight}%`;
-    setCrop(patch, sampleX || x, y);
-    setCrop(sticker, x, y);
     move(x, y);
-    scene.append(patch, sticker);
+    scene.append(sticker);
 
     let drag;
     let dragged = false;
     sticker.addEventListener('pointerdown', event => {
       if (!event.isPrimary || event.button !== 0) return;
+      event.preventDefault();
+      sticker.focus({ preventScroll: true });
       dragged = false;
       drag = { id: event.pointerId, x: event.clientX, y: event.clientY, left, top };
       sticker.setPointerCapture(event.pointerId);

@@ -10,11 +10,7 @@ header p, footer { color: #554b43; }
 .room { position: relative; border-radius: 1rem; overflow: hidden; background: #ddac80; }
 .study-scene { position: relative; transform-origin: top left; }
 .room img { display: block; width: 100%; height: auto; }
-.sticker-patch, .movable-sticker { position: absolute; background-image: url("study.webp"); background-repeat: no-repeat; border-radius: 22%; }
-.sticker-patch { pointer-events: none; }
-.felt-patch { background: repeating-linear-gradient(130deg, #fff0 0 2px, #fff1 3px 4px), linear-gradient(#fff1, #0001), hsl(280 4% var(--felt-lightness)); mask-image: radial-gradient(ellipse closest-side, #000 86%, #000c 98%, #0009 120%); }
-.movable-sticker { z-index: 1; border: 0; padding: 0; background-color: transparent; touch-action: none; cursor: grab; }
-.movable-sticker.is-moved { clip-path: var(--cutout); }
+.movable-sticker { position: absolute; z-index: 1; border: 0; padding: 0; background: transparent center / 100% 100% no-repeat; touch-action: none; cursor: grab; }
 .movable-sticker:active { cursor: grabbing; z-index: 2; }
 .movable-sticker:focus-visible { outline: 2px solid #17477b; }
 .movable-note { display: grid; align-content: center; padding: 0; text-align: center; line-height: 1.1; font-size: clamp(.45rem, .85vw, .8rem); font-weight: 700; color: #493019; text-decoration: none; }
