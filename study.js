@@ -202,8 +202,31 @@ function setUpRecords() {
   selectRecord(0);
 }
 
-if (typeof dialog.showModal === 'function') {
+const navigation = [...document.querySelectorAll('.site-nav a')];
+const view = new URLSearchParams(location.search).get('view');
+const directLink = navigation.find(link => new URL(link.href).searchParams.get('view') === view);
+const library = document.querySelector('.library');
+const directSection = view && directLink && [...library.children].find(section => section.id === view);
+
+if (directSection) {
   document.documentElement.classList.add('js');
+  directLink.setAttribute('aria-current', 'page');
+  room.hidden = true;
+  library.classList.add('direct-view');
+  for (const section of library.children) section.hidden = section !== directSection;
+  const oldHeading = directSection.querySelector('h2');
+  const heading = document.createElement('h1');
+  heading.textContent = oldHeading.textContent;
+  oldHeading.replaceWith(heading);
+  for (const oldArticleHeading of directSection.querySelectorAll('article h3')) {
+    const articleHeading = document.createElement('h2');
+    articleHeading.textContent = oldArticleHeading.textContent;
+    oldArticleHeading.replaceWith(articleHeading);
+  }
+  document.title = `${heading.textContent} | Keyi Li`;
+} else if (typeof dialog.showModal === 'function') {
+  document.documentElement.classList.add('js');
+  navigation[0].setAttribute('aria-current', 'page');
   addStickers();
 
   async function showSection() {
