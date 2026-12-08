@@ -284,7 +284,7 @@ function setUpBoardLanyard() {
       <div class="board-badge-faces">
         <button type="button" class="board-badge-front" aria-label="Flip ID card to view résumés">
           <span class="board-badge-portrait" aria-hidden="true"></span>
-          <span class="board-badge-name" aria-hidden="true">Keyi Li</span>
+          <span class="board-badge-name" aria-hidden="true">Résumé</span>
         </button>
         <div class="board-badge-back" inert>
           <strong>Keyi Li</strong>
@@ -384,8 +384,31 @@ function setUpBoardLanyard() {
     ink.restore();
   }
 
+  let idleFrame = 0;
+
+  function idle(now) {
+    idleFrame = 0;
+    if (reduceMotion.matches) {
+      if (!grab && !swing) draw(0, 0);
+      return;
+    }
+    if (!grab && !swing && !flipped && !dialog.open && !room.classList.contains('is-focusing')) {
+      const sway = Math.sin(now * 2 * Math.PI / 3700);
+      const amplitude = Math.min(3.6, Math.max(1, scene.clientWidth * .0026));
+      draw(amplitude * sway, .55 * sway ** 2, -.028 * sway);
+    }
+    idleFrame = requestAnimationFrame(idle);
+  }
+
+  function startIdle() {
+    if (!idleFrame && !reduceMotion.matches) idleFrame = requestAnimationFrame(idle);
+  }
+  reduceMotion.addEventListener('change', startIdle);
+  startIdle();
+
   function flip(showBack) {
     cancelAnimationFrame(swing);
+    swing = 0;
     flipped = showBack;
     panel.classList.toggle('is-flipped', flipped);
     front.inert = flipped;
@@ -397,6 +420,7 @@ function setUpBoardLanyard() {
   front.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0) return;
     cancelAnimationFrame(swing);
+    swing = 0;
     moved = false;
     const bounds = scene.getBoundingClientRect();
     const pivotX = bounds.left + card.offsetLeft + card.offsetWidth / 2 + position.x;
@@ -458,6 +482,7 @@ function setUpBoardLanyard() {
     function settle(now) {
       const t = (now - start) / 780;
       if (t >= 1) {
+        swing = 0;
         draw(0, 0);
         return;
       }
