@@ -12,9 +12,12 @@
 <main>
 <header><h1>Keyi Li <span lang="zh">李柯仪</span></h1></header>
 <div class="room" aria-label="Explore my study">
+<div class="study-scene">
 <img src="study.webp" width="1671" height="941" alt="An illustrated study with a felt pinboard, wall shelves and a laptop">
+</div>
 <nav class="objects" aria-label="Portfolio sections">
 <a class="resume" href="#resume">Résumé</a>
+<a class="note-entry" href="#note">Leave a note</a>
 <a class="course" href="#course">CSI205TC</a>
 <a class="experience" href="#experience">Research experience</a>
 <a class="activities" href="#activities">Activities</a>
@@ -25,10 +28,17 @@
 </div>
 <div class="library">
 <section id="resume"><h2>Résumé</h2><p>Choose a language to open the PDF.</p><p class="links"><a href="resume-zh.pdf" lang="zh">中文简历 · PDF</a><a href="resume-en.pdf">English résumé · PDF</a></p></section>
+<section id="note"><h2>Leave a note</h2>
+<form class="typewriter">
+<label>Message<textarea name="message" rows="5" maxlength="600" required placeholder="Type your note here…" aria-describedby="note-storage"></textarea></label>
+<p id="note-storage">Saved in this browser. Your note stays on this device.</p>
+<button type="submit">Save note</button>
+<p class="note-status" role="status"></p>
+</form></section>
 <section id="course"><h2>CSI205TC</h2><p>Networking and Distributed Computing coursework. Explore my Week 6 VLC video streaming experiment and the UDP/RTP packet observations.</p><p class="links"><a href="csi205tc.html">Open the coursework notebook</a></p></section>
 <section id="experience"><h2>Research experience</h2><article><h3>Shanghai Jiao Tong University</h3><p>Explored multi-agent organization and communication topologies, prepared training data in Python and participated in fine-tuning and evaluating Qwen2.5-Coder-32B.</p></article><article><h3>Multi-agent collaboration under distributed evidence</h3><p>Ongoing work comparing whether agents should verify individual reports before combining evidence or verify a candidate answer after combining it.</p></article></section>
 <section id="activities"><h2>Activities &amp; leadership</h2><article><h3>XJTLU External Mentor Executive Committee</h3><p>Led the committee, coordinated interviews with industry guests and managed activity planning and recruitment.</p></article><article><h3>AI Gaming society</h3><p>Co-founded the society and helped organize collaborative game-development activities.</p></article><article><h3>Hiworld business simulation</h3><p>Led product trading and negotiated with other teams. Our team placed first.</p></article></section>
-<section id="projects"><h2>Projects</h2><article><h3>Tianjing BookVerse</h3><p>Built the BookSprite reading assistant and a browser-based short film studio, and designed a cultural map connecting the bookstore with local landmarks.</p></article><article><h3>SBHS-AI</h3><p>Led a prototype that turns building photos and follow-up answers into structured reports. Implemented image handling, local storage and export, and tested failure paths with a mock service.</p><a href="https://github.com/likeyooo/SBHS-AI">Source on GitHub</a></article><article><h3>Multi-perspective news analyzer</h3><p>Contributed to an application that groups reports on the same event and lets readers compare coverage against the original text.</p><a href='https://github.com/affanyasin1/multi-perspective-analyzer'>View project repository</a></article><article><h3>YouTube video performance</h3><p>Contributed tests and a dashboard for comparing video performance against each channel's own recent history.</p><a href='https://github.com/affanyasin1/youtube-anatomy-of-a-flop'>View analysis and dashboard source</a></article></section>
+<section id="projects"><h2>Projects</h2><article><h3>Tianjing BookVerse</h3><p>Built the BookSprite reading assistant and a browser-based short film studio, and designed a cultural map connecting the bookstore with local landmarks.</p><a href="https://tianjing-bookverse.xyz/">Open BookVerse</a></article><article><h3>SBHS-AI</h3><p>Led a prototype that turns building photos and follow-up answers into structured reports. Implemented image handling, local storage and export, and tested failure paths with a mock service.</p><a href="https://github.com/likeyooo/SBHS-AI">Source on GitHub</a></article><article><h3>Multi-perspective news analyzer</h3><p>Contributed to an application that groups reports on the same event and lets readers compare coverage against the original text.</p><a href='https://github.com/affanyasin1/multi-perspective-analyzer'>View project repository</a></article><article><h3>YouTube video performance</h3><p>Contributed tests and a dashboard for comparing video performance against each channel's own recent history.</p><a href='https://github.com/affanyasin1/youtube-anatomy-of-a-flop'>View analysis and dashboard source</a></article></section>
 <section id="skills"><h2>Skills</h2><ul><li><strong>Machine learning</strong> · PyTorch, multimodal fusion, fine-tuning and experiment design.</li><li><strong>Data analysis</strong> · Python, SQL, validation, metric design and visualization.</li><li><strong>Web development</strong> · JavaScript, Node.js, IndexedDB and API testing.</li><li><strong>Product development</strong> · User research, requirements, prototyping and collaboration.</li></ul></section>
 <section id="research"><h2>Research outputs</h2><article><h3>Same Story, Different Lens</h3><p>Preprint. A multi-agent workflow compares media framing and checks claims against source articles.</p></article><article><h3>Does Near-Infrared Imaging Improve Plastic Waste Detection?</h3><p>Submitted manuscript. Controlled experiments compared RGB and near-infrared inputs across two YOLO models.</p></article><article><h3>Multimodal Emotion Recognition on Image–Text Pairs</h3><p>Submitted manuscript. Evaluated image and text baselines and fusion strategies across five random seeds.</p></article><article><h3>ANGLER</h3><p>Submitted manuscript. Studied a serious game for phishing awareness using observations and participant feedback.</p></article></section>
 </div>
