@@ -429,7 +429,7 @@ article h3, article p { margin: 0 0 .35rem; }
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: url("study-clean.webp") no-repeat;
+  background: var(--study-art, url("study-clean.webp")) no-repeat;
   background-size: var(--object-scale);
   background-position: var(--object-position);
   clip-path: var(--object-outline);

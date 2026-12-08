@@ -228,18 +228,7 @@
     else if (url.searchParams.has('lang')) target.searchParams.set('lang', 'en');
     if (target.searchParams.has('lang')) link.href = target.href;
   });
-  if (chinese && scene) {
-    const labels = document.createElement('div');
-    labels.className = 'scene-language';
-    labels.setAttribute('aria-hidden', 'true');
-    labels.innerHTML = `
-      <span class="scene-experience">科研经历</span>
-      <span class="scene-activities">个人实践</span>
-      <span class="scene-projects">项目作品</span>
-      <span class="scene-skills">个人技能</span>
-      <span class="scene-research">研究成果</span>`;
-    scene.append(labels);
-  }
+  if (chinese && scene) scene.querySelector(':scope > img').src = 'study-zh.webp';
   addSwitch(document.querySelector('.site-header, .header'));
   addSwitch(document.querySelector('.panel-bar'));
   window.portfolioLocale = { chinese, text, translateTree };
