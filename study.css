@@ -41,6 +41,7 @@ article h3, article p { margin: 0 0 .35rem; }
  width: min(100%, calc(var(--disc) * 2.45));
  height: calc(var(--disc) * 1.22);
  margin-inline: auto;
+ touch-action: pan-y;
 }
 .record {
  --label: #e3a585;
@@ -86,6 +87,9 @@ article h3, article p { margin: 0 0 .35rem; }
 .record-controls { display: flex; justify-content: center; align-items: center; gap: .85rem; margin: .65rem 0; }
 .record-controls button { min-height: 44px; min-width: 44px; border: 1px solid #8bb6b4; border-radius: 50%; background: #edf5f1; color: inherit; font: inherit; cursor: pointer; }
 .record-position { font-variant-numeric: tabular-nums; }
+.record-picker { display: flex; justify-content: center; align-items: center; gap: .4rem .6rem; flex-wrap: wrap; margin: .4rem 0 .85rem; font-size: .9rem; }
+.record-picker select { width: min(100%, 19rem); min-height: 44px; padding: .35rem .55rem; border: 1px solid #8bb6b4; border-radius: .4rem; font: inherit; color: inherit; background: #edf5f1; }
+.record-dialog .panel-content article { background: #fffaf2; padding: .9rem .75rem; }
 @media (prefers-reduced-motion: no-preference) {
  .record { transition: transform .42s cubic-bezier(.22,.75,.25,1), box-shadow .25s ease; }
  dialog[open] { animation: enter .23s ease-out; }

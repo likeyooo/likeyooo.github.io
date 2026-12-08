@@ -6,6 +6,7 @@ const scene = room.querySelector('img');
 const entrances = [...room.querySelectorAll('.objects a')];
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let camera;
+let opener;
 
 function resetRoom() {
   if (!camera) return;
@@ -30,10 +31,12 @@ function setUpRecords() {
       <button type="button" aria-label="Previous project">←</button>
       <span class="record-position" role="status"></span>
       <button type="button" aria-label="Next project">→</button>
-    </div>`;
+    </div>
+    <label class="record-picker">Jump to a project <select></select></label>`;
 
   const rack = collection.querySelector('.record-rack');
   const position = collection.querySelector('.record-position');
+  const picker = collection.querySelector('select');
   const records = projects.map((project, index) => {
     const record = document.createElement('button');
     record.type = 'button';
@@ -41,6 +44,7 @@ function setUpRecords() {
     record.setAttribute('aria-controls', `project-record-${index}`);
     const label = document.createElement('span');
     label.textContent = project.querySelector('h3').textContent;
+    picker.add(new Option(label.textContent, String(index)));
     record.append(label);
     record.addEventListener('click', () => selectRecord(index));
     project.id = `project-record-${index}`;
@@ -56,12 +60,29 @@ function setUpRecords() {
       record.setAttribute('aria-pressed', String(track === selected));
       projects[track].hidden = track !== selected;
     });
+    picker.value = String(selected);
     position.textContent = `${selected + 1} / ${records.length}`;
   }
 
   const [previous, next] = collection.querySelectorAll('.record-controls button');
   previous.addEventListener('click', () => selectRecord(selected - 1));
   next.addEventListener('click', () => selectRecord(selected + 1));
+  picker.addEventListener('change', () => selectRecord(Number(picker.value)));
+  let touchStart;
+  rack.addEventListener('touchstart', event => {
+    touchStart = event.touches.length === 1 ? event.touches[0] : undefined;
+  }, { passive: true });
+  rack.addEventListener('touchcancel', () => { touchStart = undefined; });
+  rack.addEventListener('touchend', event => {
+    if (!touchStart || event.touches.length) return;
+    const end = event.changedTouches[0];
+    const dx = end.clientX - touchStart.clientX;
+    const dy = end.clientY - touchStart.clientY;
+    touchStart = undefined;
+    if (Math.abs(dx) < 44 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    if (event.cancelable) event.preventDefault();
+    selectRecord(selected + (dx < 0 ? 1 : -1));
+  }, { passive: false });
   rack.addEventListener('keydown', event => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault();
@@ -93,6 +114,7 @@ if (typeof dialog.showModal === 'function') {
     dialog.classList.toggle('record-dialog', isProjects);
     if (isProjects) setUpRecords();
     const entry = entrances.find(link => link.hash === target);
+    opener = entry;
     if (!dialog.open && entry && !reduceMotion.matches && getComputedStyle(entry).position === 'absolute') {
       const image = scene.getBoundingClientRect();
       const item = entry.getBoundingClientRect();
@@ -128,6 +150,7 @@ if (typeof dialog.showModal === 'function') {
     if (dialog.open) return;
     resetRoom();
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    opener?.focus({ preventScroll: true });
   });
   window.addEventListener('hashchange', showSection);
   showSection();
