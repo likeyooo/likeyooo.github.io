@@ -279,9 +279,7 @@ function setUpBoardLanyard() {
   const panel = document.createElement('div');
   panel.className = 'board-badge';
   panel.innerHTML = `
-    <span class="board-badge-felt" aria-hidden="true"></span>
-    <span class="board-badge-strap" aria-hidden="true"></span>
-    <span class="board-badge-strap" aria-hidden="true"></span>
+    <canvas class="board-badge-cord" aria-hidden="true"></canvas>
     <div class="board-badge-card">
       <div class="board-badge-faces">
         <button type="button" class="board-badge-front" aria-label="Flip ID card to view résumés"></button>
@@ -292,7 +290,8 @@ function setUpBoardLanyard() {
         </div>
       </div>
     </div>`;
-  const straps = [...panel.querySelectorAll('.board-badge-strap')];
+  const cord = panel.querySelector('canvas');
+  const ink = cord.getContext('2d');
   const card = panel.querySelector('.board-badge-card');
   const front = panel.querySelector('.board-badge-front');
   const back = panel.querySelector('.board-badge-back');
@@ -310,22 +309,40 @@ function setUpBoardLanyard() {
   let grab;
   let moved = false;
   let swing = 0;
-  let position = { x: 0, y: 0 };
-  const anchors = [[340 / 1100, 146 / 620], [395 / 1100, 146 / 620]];
+  let position = { x: 0, y: 0, angle: 0 };
 
-  function draw(x, y) {
-    position = { x, y };
-    const tilt = flipped ? 0 : Math.max(-55, Math.min(55, x / scene.clientWidth * 400));
-    card.style.transform = `translate(${x}px, ${y}px) rotate(${-tilt}deg)`;
+  function draw(x, y, angle = 0) {
+    position = { x, y, angle };
+    card.style.transform = `translate(${x}px, ${y}px) rotate(${angle}rad)`;
+    if (!ink) return;
+    const width = scene.clientWidth;
+    const height = scene.clientHeight;
+    const startX = width * .337;
+    const startY = height * .263;
     const endX = card.offsetLeft + card.offsetWidth / 2 + x;
     const endY = card.offsetTop + y;
-    straps.forEach((strap, index) => {
-      const [anchorX, anchorY] = anchors[index];
-      const dx = endX - anchorX * scene.clientWidth;
-      const dy = endY - anchorY * scene.clientHeight;
-      strap.style.height = `${Math.hypot(dx, dy)}px`;
-      strap.style.transform = `rotate(${Math.atan2(-dx, dy)}rad)`;
-    });
+    const dx = endX - startX;
+    const dy = endY - startY;
+    const distance = Math.hypot(dx, dy);
+    const slack = Math.min(width * .032, Math.max(0, height * .082 - distance) * .62);
+    const thickness = Math.max(2.5, width * .0048);
+
+    ink.clearRect(0, 0, width, height);
+    ink.beginPath();
+    ink.moveTo(startX, startY);
+    ink.bezierCurveTo(startX, startY + Math.max(6, dy * .52) + slack,
+      endX - Math.sin(angle) * distance * .2, endY - dy * .36 + slack * .3, endX, endY);
+    ink.lineCap = 'round';
+    ink.strokeStyle = '#a9815c';
+    ink.lineWidth = thickness + 1;
+    ink.stroke();
+    ink.strokeStyle = '#efd0a7';
+    ink.lineWidth = thickness * .65;
+    ink.stroke();
+    ink.fillStyle = '#b6874d';
+    ink.beginPath();
+    ink.arc(startX, startY, thickness * .85, 0, Math.PI * 2);
+    ink.fill();
   }
 
   function flip(showBack) {
@@ -344,27 +361,58 @@ function setUpBoardLanyard() {
     if (!event.isPrimary || event.button !== 0) return;
     cancelAnimationFrame(swing);
     moved = false;
-    grab = { id: event.pointerId, x: event.clientX - position.x, y: event.clientY - position.y };
+    const bounds = scene.getBoundingClientRect();
+    const pivotX = bounds.left + card.offsetLeft + card.offsetWidth / 2 + position.x;
+    const pivotY = bounds.top + card.offsetTop + position.y;
+    const dx = event.clientX - pivotX;
+    const dy = event.clientY - pivotY;
+    const cos = Math.cos(position.angle);
+    const sin = Math.sin(position.angle);
+    grab = {
+      id: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      localX: dx * cos + dy * sin,
+      localY: dy * cos - dx * sin,
+      previousX: event.clientX,
+      previousTime: event.timeStamp,
+      velocity: 0
+    };
     front.setPointerCapture(event.pointerId);
   });
   front.addEventListener('pointermove', event => {
     if (!grab || event.pointerId !== grab.id) return;
-    const dx = event.clientX - grab.x;
-    const dy = event.clientY - grab.y;
-    moved ||= Math.hypot(dx - position.x, dy - position.y) > 4;
+    const dx = event.clientX - grab.startX;
+    const dy = event.clientY - grab.startY;
+    moved ||= Math.hypot(dx, dy) > 4;
     if (!moved) return;
-    const x = Math.max(-scene.clientWidth * .23, Math.min(scene.clientWidth * .33, dx));
-    const y = Math.max(-scene.clientHeight * .13, Math.min(scene.clientHeight * .28, dy));
+    const bounds = scene.getBoundingClientRect();
+    const width = scene.clientWidth;
+    const height = scene.clientHeight;
+    const pivotX = card.offsetLeft + card.offsetWidth / 2;
+    const pivotY = card.offsetTop;
+    const distanceX = event.clientX - bounds.left - width * .337;
+    const angle = Math.max(-.88, Math.min(.88, -distanceX / width * 3.8));
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    const x = event.clientX - bounds.left - pivotX - (grab.localX * cos - grab.localY * sin);
+    const y = event.clientY - bounds.top - pivotY - (grab.localX * sin + grab.localY * cos);
+    const elapsed = Math.max(10, event.timeStamp - grab.previousTime);
+    grab.velocity = (event.clientX - grab.previousX) / elapsed;
+    grab.previousX = event.clientX;
+    grab.previousTime = event.timeStamp;
     panel.classList.add('is-dragging');
-    draw(x, y);
+    draw(Math.max(width * .075 - pivotX, Math.min(width * .925 - pivotX, x)),
+      Math.max(height * .272 - pivotY, Math.min(height * .77 - pivotY, y)), angle);
   });
 
   function release(event) {
     if (!grab || event.pointerId !== grab.id) return;
+    const speed = event.timeStamp - grab.previousTime < 85 ? grab.velocity : 0;
     grab = undefined;
     panel.classList.remove('is-dragging');
     if (!moved) return;
-    const { x, y } = position;
+    const { x, y, angle } = position;
     if (reduceMotion.matches) {
       draw(0, 0);
       return;
@@ -377,7 +425,8 @@ function setUpBoardLanyard() {
         return;
       }
       const distance = (1 - t) ** 2 * Math.cos(t * Math.PI * 3);
-      draw(x * distance, y * distance);
+      const impulse = Math.max(-60, Math.min(60, speed * 55)) * Math.sin(t * Math.PI * 3) * (1 - t) ** 3;
+      draw(x * distance + impulse, y * distance, angle * distance);
       swing = requestAnimationFrame(settle);
     }
     swing = requestAnimationFrame(settle);
@@ -398,8 +447,12 @@ function setUpBoardLanyard() {
     if (event.key === 'Escape' && flipped && !dialog.open) flip(false);
   });
   new ResizeObserver(() => {
+    const ratio = Math.min(devicePixelRatio, 2);
+    cord.width = Math.round(scene.clientWidth * ratio);
+    cord.height = Math.round(scene.clientHeight * ratio);
+    ink?.setTransform(ratio, 0, 0, ratio, 0, 0);
     if (flipped) draw(scene.clientWidth * .065, -Math.min(scene.clientHeight * .035, 24));
-    else draw(position.x, position.y);
+    else draw(position.x, position.y, position.angle);
   }).observe(scene);
 }
 
