@@ -121,9 +121,9 @@ function setUpResearchFolder() {
   const folder = document.createElement('div');
   folder.className = 'research-folder';
   folder.innerHTML = `
-    <div class="folder-back" aria-hidden="true"><span class="folder-tab">Research folder</span></div>
+    <div class="folder-back" aria-hidden="true"></div>
     <div class="folder-files" role="group" aria-label="Research documents"></div>
-    <button class="folder-cover" type="button" aria-label="Research folder" aria-expanded="false"></button>`;
+    <button class="folder-cover" type="button" aria-expanded="false">Research folder</button>`;
   papers[0].before(folder);
 
   const files = folder.querySelector('.folder-files');
