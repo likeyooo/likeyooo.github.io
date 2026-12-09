@@ -264,8 +264,8 @@ article h3, article p { margin: 0 0 .35rem; }
 .research-folder {
  --folder-width: min(76cqw, 18.25rem);
  --folder-bottom: 8%;
- --spread-step: min(23cqw, 7.5rem);
- --sheet-width: min(21cqw, 6.7rem);
+ --spread-step: min(19.6cqw, 7.1rem);
+ --sheet-width: min(19.3cqw, 6.7rem);
  position: relative;
  min-height: clamp(22rem, 54dvh, 28rem);
  margin: .5rem 0;
@@ -323,7 +323,7 @@ article h3, article p { margin: 0 0 .35rem; }
  bottom: calc(var(--folder-bottom) + min(22cqw, 5rem));
  width: var(--sheet-width);
  aspect-ratio: 210 / 297;
- padding: clamp(.25rem, 1.35cqw, .55rem);
+ padding: clamp(.12rem, .75cqw, .4rem);
  display: flex;
  flex-direction: column;
  overflow: hidden;
@@ -349,8 +349,8 @@ article h3, article p { margin: 0 0 .35rem; }
 .folder-document > strong {
  display: block;
  overflow-wrap: anywhere;
- font-size: clamp(.55rem, 2.2cqw, .78rem);
- line-height: 1.18;
+ font-size: clamp(.31rem, 2cqw, .68rem);
+ line-height: 1.12;
 }
 .folder-document-details { display: none; }
 @media (hover: hover) {
