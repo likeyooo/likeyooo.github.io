@@ -102,7 +102,7 @@
     const candidate = event.target instanceof Element ? event.target.closest(controls) : null;
     const control = candidate?.matches(':not(:disabled, [aria-disabled="true"])') ? candidate : null;
     cursor.classList.toggle('is-over-control', Boolean(control));
-    updateTilt(control, event);
+    updateTilt(control?.closest('.book-dialog, .room-avatar, .desk-drawer') ? null : control, event);
     targetX = event.clientX;
     targetY = event.clientY;
     if (cursor.hidden || reducedMotion.matches) {

@@ -26,4 +26,3 @@ html[lang="zh-CN"] .hero h1 { letter-spacing: 0; font-size: clamp(2.5rem, 5vw, 4
 html[lang="zh-CN"] .note-label,
 html[lang="zh-CN"] .hero h1 em { font-style: normal; }
 
-html[lang="zh-CN"] .room { --study-art: url("study-zh.webp"); }

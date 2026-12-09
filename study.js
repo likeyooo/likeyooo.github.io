@@ -10,13 +10,13 @@ let camera;
 let opener;
 
 const stickerLocations = [
-  ['Star', 'star', 631, 261, 58, 58],
-  ['Cloud', 'cloud', 413, 420, 71, 55],
-  ['Rainbow', 'rainbow', 625, 459, 67, 46],
+  ['Star', 'board-star', 634, 258, 58, 54, 'webp'],
+  ['Cloud', 'board-cloud', 426, 419, 71, 43, 'webp'],
+  ['Rainbow', 'board-rainbow', 618, 450, 67, 42, 'webp'],
   ['Flower', 'flower', 746, 444, 38, 37],
   ['Shelf star', 'shelf-star', 1325, 442, 37, 37],
-  ['Photo', 'photo', 408, 266, 97, 115],
-  ['Leave a note', 'note', 632, 365, 63, 67],
+  ['Photo', 'board-photo', 409, 269, 96, 108, 'webp'],
+  ['Leave a note', 'board-note', 640, 354, 59, 68, 'webp'],
   ['Keyi Li avatar', 'avatar', 1400, 245, 182, 639, 'webp'],
   ['Potted plant', 'cabinet-objects', 213, 91, 112, 178, 'webp', [33, 48, 187, 281]],
   ['Ribbed vase', 'cabinet-objects', 250, 258, 68, 75, 'webp', [257, 105, 137, 155]],
@@ -24,6 +24,83 @@ const stickerLocations = [
   ['Coral ornament', 'cabinet-objects', 231, 516, 85, 92, 'webp', [673, 82, 176, 192]],
   ['Speckled vase', 'cabinet-objects', 236, 674, 72, 105, 'webp', [898, 75, 138, 207]]
 ];
+
+function addDeskDrawers() {
+  const drawerFaces = [[1156, 696, 213, 47], [1156, 743, 213, 54], [1156, 797, 213, 69]];
+  const names = chinese ? ['上层抽屉', '中层抽屉', '下层抽屉'] : ['Top drawer', 'Middle drawer', 'Bottom drawer'];
+  let openDrawer;
+
+  drawerFaces.forEach(([x, y, width, height], index) => {
+    const drawer = document.createElement('div');
+    drawer.className = 'desk-drawer';
+    Object.assign(drawer.style, {
+      left: `${x / 16.7}%`,
+      top: `${y / 9.42}%`,
+      width: `${width / 16.7}%`,
+      height: `${height / 9.42}%`,
+      backgroundSize: `${167000 / width}% ${94200 / height}%`,
+      backgroundPosition: `${100 * x / (1670 - width)}% ${100 * y / (942 - height)}%`
+    });
+    const front = document.createElement('button');
+    front.type = 'button';
+    front.className = 'desk-drawer-front';
+    front.setAttribute('aria-label', names[index]);
+    front.setAttribute('aria-expanded', 'false');
+    drawer.append(front);
+    scene.append(drawer);
+
+    let expanded = false;
+    let drag;
+    let suppressClick = false;
+
+    function setOpen(next) {
+      if (next && openDrawer !== setOpen) openDrawer?.(false);
+      if (next) openDrawer = setOpen;
+      else if (openDrawer === setOpen) openDrawer = undefined;
+      expanded = next;
+      drawer.classList.toggle('is-open', next);
+      drawer.style.removeProperty('--drawer-pull');
+      front.setAttribute('aria-expanded', String(next));
+    }
+
+    front.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      drag = { x: event.clientX, y: event.clientY, pull: Number(expanded), moved: false };
+      suppressClick = false;
+      front.setPointerCapture(event.pointerId);
+    });
+    front.addEventListener('pointermove', event => {
+      if (!drag) return;
+      const x = event.clientX - drag.x;
+      const y = event.clientY - drag.y;
+      if (!drag.moved && Math.hypot(x, y) < 4) return;
+      if (!drag.moved && openDrawer !== setOpen) openDrawer?.(false);
+      drag.moved = true;
+      drawer.classList.add('is-dragging');
+      const travel = Math.max(22, drawer.getBoundingClientRect().height * .85);
+      drag.pull = Math.min(1, Math.max(0, Number(expanded) + (y - x * .55) / travel));
+      drawer.style.setProperty('--drawer-pull', drag.pull);
+    });
+    front.addEventListener('pointerup', () => {
+      if (!drag) return;
+      suppressClick = drag.moved;
+      const next = drag.pull >= .5;
+      drag = undefined;
+      drawer.classList.remove('is-dragging');
+      setOpen(next);
+    });
+    front.addEventListener('lostpointercapture', () => {
+      if (!drag) return;
+      drag = undefined;
+      drawer.classList.remove('is-dragging');
+      setOpen(expanded);
+    });
+    front.addEventListener('click', event => {
+      if (event.detail && suppressClick) return;
+      setOpen(!expanded);
+    });
+  });
+}
 
 function addStickers() {
   const artWidth = 1671;
@@ -36,6 +113,30 @@ function addStickers() {
     const isNote = name === 'Leave a note';
     const sticker = document.createElement(isNote ? 'a' : 'button');
     sticker.className = 'movable-sticker';
+    if (asset === 'avatar') {
+      sticker.classList.add('room-avatar');
+      const hint = document.createElement('span');
+      hint.className = 'avatar-hint';
+      hint.id = 'study-avatar-hint';
+      const lines = chinese
+        ? ['点点书房里的小物，', '认识我吧！']
+        : ['Click around to', 'get to know me.'];
+      hint.append(lines[0], document.createElement('br'), lines[1]);
+      sticker.append(hint);
+      sticker.setAttribute('aria-describedby', hint.id);
+      const idleAvatar = new Image();
+      const loadIdleAvatar = () => {
+        if (!reduceMotion.matches && !idleAvatar.src) idleAvatar.src = 'stickers/avatar-idle.webp';
+      };
+      idleAvatar.addEventListener('load', () => {
+        sticker.style.setProperty('--idle-avatar-image', `url("${idleAvatar.src}")`);
+        sticker.classList.add('has-idle-animation');
+      }, { once: true });
+      reduceMotion.addEventListener('change', loadIdleAvatar);
+      loadIdleAvatar();
+    }
+    if (asset.startsWith('board-')) sticker.dataset.boardSticker = asset;
+    if (name === 'Potted plant') sticker.classList.add('movable-plant');
     if (isNote) {
       sticker.href = '#note';
       sticker.draggable = false;
@@ -48,7 +149,7 @@ function addStickers() {
     }
     sticker.style.width = `${100 * w / artWidth}%`;
     sticker.style.height = `${100 * h / artHeight}%`;
-    sticker.style.backgroundImage = `url("stickers/${asset}.${format}")`;
+    sticker.style.setProperty('--sticker-image', `url("stickers/${asset}.${format}")`);
 
     if (crop) {
       const [spriteX, spriteY, spriteWidth, spriteHeight] = crop;
@@ -59,6 +160,14 @@ function addStickers() {
     function place(left, top) {
       sticker.style.left = `${100 * left / artWidth}%`;
       sticker.style.top = `${100 * top / artHeight}%`;
+      if (asset === 'avatar') {
+        const center = left + w / 2;
+        const halfHint = w * .65;
+        const safeCenter = Math.min(artWidth - halfHint, Math.max(halfHint, center + w * .28));
+        sticker.style.setProperty('--hint-shift', `${100 * (safeCenter - center) / w}%`);
+        sticker.classList.toggle('avatar-hint-over-shelf', safeCenter - w * .6 < 1428);
+        sticker.classList.toggle('avatar-near-top', top < 110);
+      }
     }
 
     let left = x;
@@ -585,6 +694,24 @@ function setUpBoardLanyard(onClose) {
 
 const bookSections = ['course', 'experience', 'activities', 'skills'];
 
+const avatarScenes = new Map([
+  ['course', 'writing'],
+  ['experience', 'reading'],
+  ['activities', 'reading'],
+  ['skills', 'reading'],
+  ['research', 'laptop']
+]);
+
+function positionAnimatedAvatar(image) {
+  const avatar = scene.querySelector('.room-avatar');
+  const { left, top, width, height } = avatar.getBoundingClientRect();
+  Object.assign(image.style, {
+    left: `${left + width / 2}px`,
+    top: `${top}px`,
+    height: `${height}px`
+  });
+}
+
 function setUpBook(sectionId, content) {
   const heading = content.querySelector('h1, h2');
   const title = heading.textContent;
@@ -771,9 +898,43 @@ if (legacyView && sections.has(legacyView)) {
 
 if (typeof dialog.showModal === 'function') {
   document.documentElement.classList.add('js');
+  addDeskDrawers();
   addStickers();
   let navOpener;
   let openHash;
+
+  const avatarImages = new Map();
+  let activeAvatar;
+
+  function updateAnimatedAvatar() {
+    if (!reduceMotion.matches && !avatarImages.size) {
+      for (const animation of new Set(avatarScenes.values())) {
+        const image = new Image();
+        image.className = 'animated-avatar';
+        image.alt = '';
+        image.addEventListener('load', updateAnimatedAvatar);
+        avatarImages.set(animation, image);
+        image.src = `stickers/avatar-${animation}.webp`;
+      }
+    }
+
+    const image = avatarImages.get(avatarScenes.get(location.hash.slice(1)));
+    const next = dialog.open && !reduceMotion.matches && image?.naturalWidth ? image : null;
+    if (activeAvatar === next) return;
+    activeAvatar?.remove();
+    activeAvatar = next;
+    room.classList.toggle('has-animated-avatar', Boolean(activeAvatar));
+    if (activeAvatar) {
+      positionAnimatedAvatar(activeAvatar);
+      dialog.prepend(activeAvatar);
+    }
+  }
+
+  reduceMotion.addEventListener('change', updateAnimatedAvatar);
+  window.addEventListener('resize', () => {
+    if (activeAvatar) positionAnimatedAvatar(activeAvatar);
+  });
+  updateAnimatedAvatar();
 
   function updateNavigation(target) {
     for (const link of navigation) link.removeAttribute('aria-current');
@@ -838,6 +999,7 @@ if (typeof dialog.showModal === 'function') {
     const target = location.hash;
     resetRoom();
     const name = target.slice(1);
+    const hasAvatarAnimation = avatarScenes.has(name);
     const section = sections.get(name);
     const requestedOpener = navOpener;
     navOpener = undefined;
@@ -859,12 +1021,17 @@ if (typeof dialog.showModal === 'function') {
     }
 
     content.innerHTML = section.innerHTML;
+    // The scroll observer tracks the homepage originals, so its state cannot follow these copies.
+    for (const item of content.querySelectorAll('[data-reveal]')) {
+      item.removeAttribute('data-reveal');
+      item.style.removeProperty('--reveal-delay');
+    }
     content.querySelector('h2').id = 'panel-heading';
     setUpSection(name, content, dialog);
     room.classList.add('is-focusing');
     const entry = entrances.findLast(link => link.hash === target && link.getClientRects().length);
     opener = requestedOpener || entry;
-    if (!dialog.open && entry && !reduceMotion.matches && getComputedStyle(entry).position === 'absolute' && innerWidth > 660) {
+    if (!dialog.open && entry && !hasAvatarAnimation && !reduceMotion.matches && getComputedStyle(entry).position === 'absolute' && innerWidth > 660) {
       const image = scene.getBoundingClientRect();
       const item = entry.getBoundingClientRect();
       const x = item.left + item.width / 2 - image.left;
@@ -887,6 +1054,7 @@ if (typeof dialog.showModal === 'function') {
     openHash = target;
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
+    updateAnimatedAvatar();
   }
 
   close.addEventListener('click', () => dialog.close());
@@ -897,6 +1065,7 @@ if (typeof dialog.showModal === 'function') {
   dialog.addEventListener('keydown', event => closeFolderLayer(event, content));
   dialog.addEventListener('close', () => {
     if (dialog.open) return;
+    updateAnimatedAvatar();
     resetRoom();
     room.classList.remove('is-focusing');
     if (location.hash === openHash) clearHash();

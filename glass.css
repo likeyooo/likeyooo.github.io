@@ -1,0 +1,105 @@
+.home-sections > section,
+.hero:has(.notebook),
+.work:has(.project),
+.notes:has(.observations) {
+ background:
+  radial-gradient(ellipse closest-side, var(--glass-coral) 96%, transparent) 64% 14% / clamp(10rem, 29vw, 25rem) clamp(7rem, 19vw, 14rem) no-repeat,
+  radial-gradient(ellipse closest-side, var(--glass-sage) 96%, transparent) 96% 60% / clamp(9rem, 23vw, 20rem) clamp(8rem, 22vw, 19rem) no-repeat,
+  radial-gradient(ellipse closest-side, var(--glass-blue) 96%, transparent) 57% 92% / clamp(8rem, 21vw, 18rem) clamp(5rem, 13vw, 11rem) no-repeat;
+}
+
+.home-sections > section {
+ --glass-coral: #edc3a2;
+ --glass-sage: #ccd6bc;
+ --glass-blue: #c5d5e4;
+ row-gap: .85rem;
+}
+
+.home-sections > section:nth-of-type(even) {
+ --glass-coral: #d2dfc9;
+ --glass-sage: #efd0b7;
+ --glass-blue: #cbd9e6;
+}
+
+.hero:has(.notebook), .work:has(.project), .notes:has(.observations) {
+ --glass-coral: #e9cdb2;
+ --glass-sage: #c3d7bf;
+ --glass-blue: #c6d9e3;
+}
+
+.home-sections :is(article, li),
+.hero .notebook,
+.work .project,
+.notes .observations article {
+ background: rgba(255, 255, 255, 0.15);
+ -webkit-backdrop-filter: blur(16px);
+ backdrop-filter: blur(16px);
+ border: 1px solid rgba(255, 255, 255, 0.68);
+ border-radius: .75rem;
+ box-shadow: 0 .22rem .75rem #34271615;
+}
+
+.home-sections article,
+.home-sections li,
+.home-sections article:first-of-type,
+.home-sections li:first-child {
+ padding: clamp(1rem, 3vw, 1.55rem);
+}
+
+.home-sections ul {
+ display: grid;
+ gap: .85rem;
+}
+
+.home-sections section > .links { margin-top: .15rem; }
+
+.hero .notebook {
+ color: var(--ink);
+}
+
+.hero .notebook :is(.note-label, .route > span:not(.connection), .route b, .route small, .connection) {
+ color: var(--green);
+}
+
+.hero .notebook :is(.note-top, .note-bottom, .route) { border-color: #315d4760; }
+
+.work .project {
+ padding: clamp(1rem, 3.2vw, 2rem);
+ margin-bottom: 1rem;
+}
+
+.notes .observations article {
+ padding: clamp(1rem, 3vw, 1.4rem);
+ margin-bottom: .85rem;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+ .hero .notebook { --glass-rotation: 2deg; }
+
+ .home-sections :is(article, li),
+ .hero .notebook,
+ .work .project,
+ .notes .observations article {
+  position: relative;
+  transform: translateY(var(--glass-lift, 0px)) rotate(var(--glass-rotation, 0deg));
+  transition: transform .25s ease-out, box-shadow .25s ease-out;
+ }
+
+ :is(.home-sections article, .home-sections li, .hero .notebook,
+     .work .project, .notes .observations article):hover {
+  --glass-lift: -8px;
+  box-shadow: 0 .8rem 1.75rem #34271634;
+ }
+
+ :is(.home-sections article, .home-sections li, .hero .notebook,
+     .work .project, .notes .observations article):hover::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 8px;
+ }
+
+ @media (max-width: 600px) {
+  .hero .notebook { --glass-rotation: 1deg; }
+ }
+}

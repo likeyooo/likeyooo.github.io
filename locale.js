@@ -18,6 +18,7 @@
     "An illustrated study with a felt pinboard, wall shelves and a laptop": "插画书房，内有毛毡板、书架和笔记本电脑",
     "Portfolio sections": "网站栏目",
     "Explore my portfolio": "浏览我的作品集",
+    "You can also scroll to explore.": "也可以滑动探索",
     "Jump to a portfolio section": "跳转到网站栏目",
     "Leave a note": "写便签",
     "Choose a language to open the PDF.": "选择简历语言，打开 PDF。",
@@ -207,7 +208,6 @@
     try { language = localStorage.getItem('portfolio-language'); } catch {}
   }
   const chinese = language === 'zh';
-  const scene = document.querySelector('.study-scene');
   document.documentElement.lang = chinese ? 'zh-CN' : 'en';
   const text = value => chinese && Object.hasOwn(copy, value) ? copy[value] : value;
 
@@ -266,7 +266,6 @@
     else if (url.searchParams.has('lang')) target.searchParams.set('lang', 'en');
     if (target.searchParams.has('lang')) link.href = target.href;
   });
-  if (chinese && scene) scene.querySelector(':scope > img').src = 'study-zh.webp';
   addSwitch(document.querySelector('.site-header, .header'));
   addSwitch(document.querySelector('.panel-bar'));
   window.portfolioLocale = { chinese, text, translateTree };

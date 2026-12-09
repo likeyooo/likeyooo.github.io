@@ -8,15 +8,23 @@
 <link rel="stylesheet" href="study.css">
 <link rel="stylesheet" href="cursor.css">
 <link rel="stylesheet" href="locale.css">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="glass.css">
+<link rel="stylesheet" href="reveal.css">
+<link rel="stylesheet" href="sticky-nav.css">
 <script src="locale.js" defer></script>
 <script src="cursor.js" defer></script>
 <script src="study.js" defer></script>
+<script src="reveal.js" defer></script>
+<script src="sticky-nav.js" defer></script>
 </head>
 <body>
-<main>
+<div class="topbar-slot">
+<div class="topbar">
 <header class="site-header">
 <a class="site-name" href="./index.html" aria-label="Keyi Li home">Keyi Li <span lang="zh">李柯仪</span></a>
-<nav class="site-nav" aria-label="Main navigation">
+<button class="menu portfolio-menu" aria-expanded="false" aria-controls="portfolio-navigation" type="button">Menu</button>
+<nav id="portfolio-navigation" class="site-nav" aria-label="Main navigation">
 <a href="./index.html">Home</a>
 <a href="#projects">Projects</a>
 <a href="#research">Research Outputs</a>
@@ -27,10 +35,20 @@
 <a href="#course">CSI205TC</a>
 </nav>
 </header>
+</div>
+</div>
+<main>
 <div class="room" aria-label="Explore my study">
 <h1 class="visually-hidden">Keyi Li’s portfolio</h1>
 <div class="study-scene">
-<img src="study-clean.webp" width="1670" height="942" alt="An illustrated study with a felt pinboard, wall shelves and a laptop">
+<img src="study-backdrop.webp" width="1670" height="942" alt="An illustrated study with a felt pinboard, wall shelves and a laptop">
+<span class="scene-name" aria-hidden="true">Keyi Li</span>
+<div class="scene-book scene-course" aria-hidden="true"></div>
+<div class="scene-book scene-experience" aria-hidden="true"></div>
+<div class="scene-book scene-activities" aria-hidden="true"></div>
+<div class="scene-book scene-skills" aria-hidden="true"></div>
+<div class="scene-device scene-projects" aria-hidden="true"></div>
+<div class="scene-device scene-research" aria-hidden="true"></div>
 </div>
 <nav class="objects" aria-label="Portfolio sections">
 <a class="resume" href="#resume">Resume</a>
@@ -43,6 +61,7 @@
 <a class="research" href="#research">Research outputs</a>
 </nav>
 </div>
+<p class="study-scroll-hint"><span aria-hidden="true">↓</span> <span>You can also scroll to explore.</span></p>
 <div class="library">
 <section id="resume"><h2>Resume</h2><p>Choose a language to open the PDF.</p><p class="links"><a href="resume-zh.pdf" lang="zh" hreflang="zh-CN">中文简历 · PDF</a><a href="resume-en.pdf" hreflang="en">English resume · PDF</a></p></section>
 <section id="note"><h2>Leave a note</h2>
