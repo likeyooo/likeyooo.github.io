@@ -13,6 +13,26 @@ main, footer { width: min(1440px, 100% - 2rem); margin-inline: auto; }
 footer { color: #554b43; }
 .room { position: relative; border-radius: 1rem; overflow: hidden; background: #ddac80; }
 .study-scene { position: relative; transform-origin: top left; }
+@media (prefers-reduced-motion: no-preference) {
+ .study-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0 88.68% 5.73% 8.08%;
+  background: var(--study-art, url("study-clean.webp")) no-repeat 8.35% 0 / 3092.59% 106.08%;
+  clip-path: polygon(8% 0, 98% 0, 96% 95%, 79% 99%, 20% 100%, 5% 93%);
+  mask-image: linear-gradient(to right, transparent, #000 19%, #000 80%, transparent);
+  pointer-events: none;
+  transform-origin: 50% 0;
+  animation: curtain-sway 7.4s ease-in-out infinite;
+ }
+ .room.is-focusing .study-scene::after { animation-play-state: paused; }
+ @keyframes curtain-sway {
+  0%, 100% { transform: skewX(0); }
+  29% { transform: skewX(-.24deg); }
+  66% { transform: skewX(.18deg); }
+ }
+}
+
 .room img { display: block; width: 100%; height: auto; }
 .movable-sticker { position: absolute; z-index: 1; border: 0; padding: 0; background: transparent center / 100% 100% no-repeat; touch-action: none; cursor: grab; }
 .movable-sticker:active { cursor: grabbing; z-index: 2; }
