@@ -5,19 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Explore Keyi Li's projects, research, coursework and resume.">
 <title>Keyi Li | Portfolio</title>
-<style>
-html { background: #f6eee4; }
-html[data-navigation-pending] .room,
-html[data-navigation-pending] .library { display: none; }
-html[data-navigation-pending] .site-header,
-html[data-navigation-pending] footer { visibility: hidden; }
-</style>
-<script>
-if (new URLSearchParams(location.search).get('view')) {
-  document.documentElement.dataset.navigationPending = '';
-  window.addEventListener('load', () => delete document.documentElement.dataset.navigationPending, { once: true });
-}
-</script>
 <link rel="stylesheet" href="study.css">
 <link rel="stylesheet" href="cursor.css">
 <link rel="stylesheet" href="locale.css">
@@ -31,13 +18,13 @@ if (new URLSearchParams(location.search).get('view')) {
 <a class="site-name" href="./index.html" aria-label="Keyi Li home">Keyi Li <span lang="zh">李柯仪</span></a>
 <nav class="site-nav" aria-label="Main navigation">
 <a href="./index.html">Home</a>
-<a href="?view=projects">Projects</a>
-<a href="?view=research">Research Outputs</a>
-<a href="?view=experience">Research Experience</a>
-<a href="?view=skills">Skills</a>
-<a href="?view=activities">Activities</a>
-<a href="?view=resume">Resume</a>
-<a href="?view=course">CSI205TC</a>
+<a href="#projects">Projects</a>
+<a href="#research">Research Outputs</a>
+<a href="#experience">Research Experience</a>
+<a href="#skills">Skills</a>
+<a href="#activities">Activities</a>
+<a href="#resume">Resume</a>
+<a href="#course">CSI205TC</a>
 </nav>
 </header>
 <div class="room" aria-label="Explore my study">

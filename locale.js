@@ -235,16 +235,19 @@
     group.setAttribute('aria-label', chinese ? '切换语言' : 'Language');
     for (const [code, label] of [['en', 'EN'], ['zh', '中文']]) {
       const link = document.createElement('a');
-      const target = new URL(location.href);
-      target.searchParams.set('lang', code);
-      link.href = target.href;
+      function updateTarget() {
+        const target = new URL(location.href);
+        target.searchParams.set('lang', code);
+        link.href = target.href;
+      }
+      updateTarget();
       link.lang = code === 'zh' ? 'zh-CN' : 'en';
       link.textContent = label;
       link.setAttribute('aria-label', code === 'zh' ? '中文' : 'English');
       if (chinese === (code === 'zh')) link.setAttribute('aria-current', 'true');
-      link.addEventListener('pointerdown', () => { link.hash = location.hash; });
+      link.addEventListener('pointerdown', updateTarget);
       link.addEventListener('click', () => {
-        link.hash = location.hash;
+        updateTarget();
         try { localStorage.setItem('portfolio-language', code); } catch {}
       });
       group.append(link);
