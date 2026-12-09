@@ -132,7 +132,7 @@ function setUpNote() {
   });
 }
 
-function setUpResearchFolder() {
+function setUpResearchFolder(content) {
   const papers = [...content.querySelectorAll('article')];
   const folder = document.createElement('div');
   folder.className = 'research-folder';
@@ -217,7 +217,7 @@ function resetRoom() {
   }
 }
 
-function setUpRecords() {
+function setUpRecords(content) {
   const projects = [...content.querySelectorAll('article')];
   const collection = document.createElement('div');
   collection.className = 'record-collection';
@@ -310,7 +310,9 @@ function setUpRecords() {
   selectRecord(0);
 }
 
-function setUpBoardLanyard() {
+function setUpBoardLanyard(surface = scene) {
+  const standalone = surface !== scene;
+  const anchor = standalone ? { x: .5, y: .11 } : { x: .337, y: .263 };
   const resume = room.querySelector('.objects .resume');
   const panel = document.createElement('div');
   panel.className = 'board-badge';
@@ -342,8 +344,8 @@ function setUpBoardLanyard() {
     panel.querySelector('.links').append(pdf);
   }
   translateTree(panel);
-  scene.append(panel);
-  room.classList.add('has-board-lanyard');
+  surface.append(panel);
+  if (!standalone) room.classList.add('has-board-lanyard');
 
   let flipped = false;
   let grab;
@@ -355,10 +357,10 @@ function setUpBoardLanyard() {
     position = { x, y, angle };
     card.style.transform = `translate(${x}px, ${y}px) rotate(${angle}rad)`;
     if (!ink) return;
-    const width = scene.clientWidth;
-    const height = scene.clientHeight;
-    const startX = width * .337;
-    const startY = height * .263;
+    const width = surface.clientWidth;
+    const height = surface.clientHeight;
+    const startX = width * anchor.x;
+    const startY = height * anchor.y;
     const endX = card.offsetLeft + card.offsetWidth / 2 + x;
     const endY = card.offsetTop + y;
     const dx = endX - startX;
@@ -431,7 +433,7 @@ function setUpBoardLanyard() {
     }
     if (!grab && !swing && !flipped && !dialog.open && !room.classList.contains('is-focusing')) {
       const sway = Math.sin(now * 2 * Math.PI / 3700);
-      const amplitude = Math.min(3.6, Math.max(1, scene.clientWidth * .0026));
+      const amplitude = Math.min(3.6, Math.max(1, surface.clientWidth * .0026));
       draw(amplitude * sway, .55 * sway ** 2, -.028 * sway);
     }
     idleFrame = requestAnimationFrame(idle);
@@ -459,7 +461,7 @@ function setUpBoardLanyard() {
     cancelAnimationFrame(swing);
     swing = 0;
     moved = false;
-    const bounds = scene.getBoundingClientRect();
+    const bounds = surface.getBoundingClientRect();
     const pivotX = bounds.left + card.offsetLeft + card.offsetWidth / 2 + position.x;
     const pivotY = bounds.top + card.offsetTop + position.y;
     const dx = event.clientX - pivotX;
@@ -484,12 +486,12 @@ function setUpBoardLanyard() {
     const dy = event.clientY - grab.startY;
     moved ||= Math.hypot(dx, dy) > 4;
     if (!moved) return;
-    const bounds = scene.getBoundingClientRect();
-    const width = scene.clientWidth;
-    const height = scene.clientHeight;
+    const bounds = surface.getBoundingClientRect();
+    const width = surface.clientWidth;
+    const height = surface.clientHeight;
     const pivotX = card.offsetLeft + card.offsetWidth / 2;
     const pivotY = card.offsetTop;
-    const distanceX = event.clientX - bounds.left - width * .337;
+    const distanceX = event.clientX - bounds.left - width * anchor.x;
     const angle = Math.max(-.88, Math.min(.88, -distanceX / width * 3.8));
     const cos = Math.cos(angle);
     const sin = Math.sin(angle);
@@ -501,7 +503,7 @@ function setUpBoardLanyard() {
     grab.previousTime = event.timeStamp;
     panel.classList.add('is-dragging');
     draw(Math.max(width * .075 - pivotX, Math.min(width * .925 - pivotX, x)),
-      Math.max(height * .272 - pivotY, Math.min(height * .77 - pivotY, y)), angle);
+      Math.max(height * (anchor.y + .009) - pivotY, Math.min(height * .77 - pivotY, y)), angle);
   });
 
   function release(event) {
@@ -547,17 +549,17 @@ function setUpBoardLanyard() {
   });
   new ResizeObserver(() => {
     const ratio = Math.min(devicePixelRatio, 2);
-    cord.width = Math.round(scene.clientWidth * ratio);
-    cord.height = Math.round(scene.clientHeight * ratio);
+    cord.width = Math.round(surface.clientWidth * ratio);
+    cord.height = Math.round(surface.clientHeight * ratio);
     ink?.setTransform(ratio, 0, 0, ratio, 0, 0);
     draw(position.x, position.y, position.angle);
-  }).observe(scene);
+  }).observe(surface);
 }
 
 const bookSections = ['course', 'experience', 'activities', 'skills'];
 
-function setUpBook(sectionId) {
-  const heading = content.querySelector('h2');
+function setUpBook(sectionId, content) {
+  const heading = content.querySelector('h1, h2');
   const title = heading.textContent;
   heading.classList.add('visually-hidden');
   const book = document.createElement('div');
@@ -702,8 +704,31 @@ function setUpBook(sectionId) {
     if (!animatedLeaf) render();
   };
   narrow.addEventListener('change', resize);
-  dialog.addEventListener('close', () => narrow.removeEventListener('change', resize), { once: true });
+  if (dialog.contains(content)) {
+    dialog.addEventListener('close', () => narrow.removeEventListener('change', resize), { once: true });
+  }
   render();
+}
+
+function setUpSection(name, surface, frame) {
+  const isBook = bookSections.includes(name);
+  frame.classList.toggle('book-dialog', isBook);
+  frame.classList.toggle('record-dialog', name === 'projects');
+  frame.classList.toggle('research-dialog', name === 'research');
+  if (isBook) setUpBook(name, surface);
+  if (name === 'projects') setUpRecords(surface);
+  if (name === 'research') setUpResearchFolder(surface);
+  if (name === 'note') setUpNote();
+  translateTree(surface);
+}
+
+function closeFolderLayer(event, surface) {
+  if (event.key !== 'Escape') return;
+  const expanded = surface.querySelector('.folder-document[aria-expanded="true"], .folder-cover[aria-expanded="true"]');
+  if (!expanded) return;
+  event.preventDefault();
+  expanded.click();
+  expanded.focus({ preventScroll: true });
 }
 
 const navigation = [...document.querySelectorAll('.site-nav a')];
@@ -723,11 +748,15 @@ if (directSection) {
   const heading = document.createElement('h1');
   heading.textContent = oldHeading.textContent;
   oldHeading.replaceWith(heading);
-  for (const oldArticleHeading of directSection.querySelectorAll('article h3')) {
-    const articleHeading = document.createElement('h2');
-    articleHeading.textContent = oldArticleHeading.textContent;
-    oldArticleHeading.replaceWith(articleHeading);
+  directSection.classList.add('panel-content', 'direct-interaction');
+  setUpSection(view, directSection, library);
+  if (view === 'resume') {
+    const stage = document.createElement('div');
+    stage.className = 'direct-badge-stage';
+    directSection.querySelector('.links').before(stage);
+    setUpBoardLanyard(stage);
   }
+  if (view === 'research') document.addEventListener('keydown', event => closeFolderLayer(event, directSection));
   document.title = `${heading.textContent} | ${chinese ? '李柯仪' : 'Keyi Li'}`;
 } else if (typeof dialog.showModal === 'function') {
   document.documentElement.classList.add('js');
@@ -773,16 +802,7 @@ if (directSection) {
 
     content.innerHTML = section.innerHTML;
     content.querySelector('h2').id = 'panel-heading';
-    const isProjects = name === 'projects';
-    const isBook = bookSections.includes(name);
-    dialog.classList.toggle('book-dialog', isBook);
-    if (isBook) setUpBook(name);
-    dialog.classList.toggle('record-dialog', isProjects);
-    dialog.classList.toggle('research-dialog', name === 'research');
-    if (isProjects) setUpRecords();
-    if (name === 'research') setUpResearchFolder();
-    if (name === 'note') setUpNote();
-    translateTree(content);
+    setUpSection(name, content, dialog);
     room.classList.add('is-focusing');
     const entry = entrances.findLast(link => link.hash === target && link.getClientRects().length);
     opener = entry;
@@ -817,14 +837,7 @@ if (directSection) {
     if (event.clientX < bounds.left || event.clientX > bounds.right ||
         event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
   });
-  dialog.addEventListener('keydown', event => {
-    if (event.key !== 'Escape') return;
-    const expanded = content.querySelector('.folder-document[aria-expanded="true"], .folder-cover[aria-expanded="true"]');
-    if (!expanded) return;
-    event.preventDefault();
-    expanded.click();
-    expanded.focus({ preventScroll: true });
-  });
+  dialog.addEventListener('keydown', event => closeFolderLayer(event, content));
   dialog.addEventListener('close', () => {
     if (dialog.open) return;
     resetRoom();
