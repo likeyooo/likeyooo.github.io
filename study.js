@@ -137,17 +137,17 @@ function setUpResearchFolder(content) {
   const collection = document.createElement('div');
   collection.className = 'research-folders';
   papers[0].before(collection);
-  addResearchFolder(collection, papers.filter(paper => paper.dataset.titleLength !== 'long'), 'short', 'Short titles');
-  addResearchFolder(collection, papers.filter(paper => paper.dataset.titleLength === 'long'), 'long', 'Long titles');
+  addResearchFolder(collection, papers.filter(paper => paper.dataset.researchTopic !== 'games'), 'data', 'AI & Data Research');
+  addResearchFolder(collection, papers.filter(paper => paper.dataset.researchTopic === 'games'), 'games', 'Game-Based Research');
 }
 
 function addResearchFolder(collection, papers, group, label) {
   const folder = document.createElement('div');
   folder.className = `research-folder research-folder--${group}`;
   folder.innerHTML = `
-    <div class="folder-back" aria-hidden="true"><span class="folder-tab">${label}</span></div>
+    <div class="folder-back" aria-hidden="true"><span class="folder-tab"></span></div>
     <div class="folder-files" role="group" aria-label="Research documents"></div>
-    <button class="folder-cover" type="button" aria-label="${label}" aria-expanded="false"></button>`;
+    <button class="folder-cover" type="button" aria-expanded="false"><span>${label}</span></button>`;
   collection.append(folder);
 
   const files = folder.querySelector('.folder-files');
