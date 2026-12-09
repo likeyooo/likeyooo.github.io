@@ -17,6 +17,8 @@
     "Keyi Li’s portfolio": "李柯仪的个人网站",
     "An illustrated study with a felt pinboard, wall shelves and a laptop": "插画书房，内有毛毡板、书架和笔记本电脑",
     "Portfolio sections": "网站栏目",
+    "Explore my portfolio": "浏览我的作品集",
+    "Jump to a portfolio section": "跳转到网站栏目",
     "Leave a note": "写便签",
     "Choose a language to open the PDF.": "选择简历语言，打开 PDF。",
     "English resume · PDF": "英文简历 · PDF",

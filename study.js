@@ -695,7 +695,8 @@ const navigation = [...document.querySelectorAll('.site-nav a')];
 const view = new URLSearchParams(location.search).get('view');
 const directLink = navigation.find(link => new URL(link.href).searchParams.get('view') === view);
 const library = document.querySelector('.library');
-const directSection = view && directLink && [...library.children].find(section => section.id === view);
+const sections = new Map([...library.querySelectorAll(':scope > section')].map(section => [section.id, section]));
+const directSection = view && directLink && sections.get(view);
 
 if (directSection) {
   document.documentElement.classList.add('js');
@@ -719,11 +720,35 @@ if (directSection) {
   addStickers();
   setUpBoardLanyard();
 
+  library.classList.add('home-sections');
+  library.setAttribute('aria-labelledby', 'portfolio-sections-heading');
+  const overview = document.createElement('header');
+  overview.className = 'portfolio-overview';
+  overview.innerHTML = `
+    <h2 id="portfolio-sections-heading">Explore my portfolio</h2>
+    <nav aria-label="Jump to a portfolio section"></nav>`;
+  const jumpLinks = overview.querySelector('nav');
+  for (const name of ['projects', 'research', 'experience', 'skills', 'activities', 'resume', 'course']) {
+    const section = sections.get(name);
+    section.id = `section-${name}`;
+    const heading = section.querySelector('h2');
+    heading.id = `${section.id}-heading`;
+    section.setAttribute('aria-labelledby', heading.id);
+    const link = document.createElement('a');
+    link.href = `#${section.id}`;
+    link.textContent = heading.textContent;
+    jumpLinks.append(link);
+    library.append(section);
+  }
+  sections.get('note').hidden = true;
+  translateTree(overview);
+  library.prepend(overview);
+
   async function showSection() {
     const target = location.hash;
     resetRoom();
-    const section = [...document.querySelectorAll('.library section')]
-      .find(item => '#' + item.id === target);
+    const name = target.slice(1);
+    const section = sections.get(name);
 
     if (!section) {
       if (dialog.open) dialog.close();
@@ -733,15 +758,15 @@ if (directSection) {
 
     content.innerHTML = section.innerHTML;
     content.querySelector('h2').id = 'panel-heading';
-    const isProjects = section.id === 'projects';
-    const isBook = bookSections.includes(section.id);
+    const isProjects = name === 'projects';
+    const isBook = bookSections.includes(name);
     dialog.classList.toggle('book-dialog', isBook);
-    if (isBook) setUpBook(section.id);
+    if (isBook) setUpBook(name);
     dialog.classList.toggle('record-dialog', isProjects);
-    dialog.classList.toggle('research-dialog', section.id === 'research');
+    dialog.classList.toggle('research-dialog', name === 'research');
     if (isProjects) setUpRecords();
-    if (section.id === 'research') setUpResearchFolder();
-    if (section.id === 'note') setUpNote();
+    if (name === 'research') setUpResearchFolder();
+    if (name === 'note') setUpNote();
     translateTree(content);
     room.classList.add('is-focusing');
     const entry = entrances.findLast(link => link.hash === target && link.getClientRects().length);
@@ -789,10 +814,11 @@ if (directSection) {
     if (dialog.open) return;
     resetRoom();
     room.classList.remove('is-focusing');
-    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    if (sections.has(location.hash.slice(1))) history.replaceState(null, '', location.pathname + location.search);
     opener?.focus({ preventScroll: true });
   });
   window.addEventListener('hashchange', showSection);
+  document.getElementById(location.hash.slice(1))?.scrollIntoView();
   showSection();
 }
 
