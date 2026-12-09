@@ -867,3 +867,9 @@ body:has(.room .board-badge.is-flipped) :is(.site-header, footer, .home-sections
  filter: blur(7px);
  pointer-events: none;
 }
+
+html[data-pointer-input] .room .objects a:focus,
+html[data-pointer-input] :is(.movable-sticker, .board-badge-front,
+ .folder-cover, .folder-document, .record, .book-page):focus {
+ outline: none;
+}

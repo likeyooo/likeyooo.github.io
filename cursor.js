@@ -119,8 +119,21 @@
     }
   }
 
-  document.addEventListener('pointermove', move, { passive: true });
+  const root = document.documentElement;
+  function markPointerInput() {
+    if (!root.hasAttribute('data-pointer-input')) root.setAttribute('data-pointer-input', '');
+  }
+  document.addEventListener('pointermove', event => {
+    markPointerInput();
+    move(event);
+  }, { passive: true });
+  document.addEventListener('keydown', event => {
+    if (['Tab', 'Enter', ' ', 'Escape', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
+      root.removeAttribute('data-pointer-input');
+    }
+  }, true);
   document.addEventListener('pointerdown', event => {
+    markPointerInput();
     if (event.pointerType !== 'mouse') hide();
     else resetTilt();
   }, { passive: true });
