@@ -28,12 +28,18 @@ footer { color: #554b43; }
  .room.is-focusing .study-scene::after { animation-play-state: paused; }
  @keyframes curtain-sway {
   0%, 100% { transform: skewX(0); }
-  29% { transform: skewX(-.24deg); }
-  66% { transform: skewX(.18deg); }
+  29% { transform: skewX(-.64deg); }
+  66% { transform: skewX(.51deg); }
  }
 }
 
 .room img { display: block; width: 100%; height: auto; }
+.cabinet-backdrop {
+ position: absolute;
+ inset: 4.78% 80.24% 8.59% 12.33%;
+ background: url("study-empty-cabinet.webp") no-repeat 13.31% 35.75% / 1346.77% 115.48%;
+ pointer-events: none;
+}
 .movable-sticker { position: absolute; z-index: 1; border: 0; padding: 0; background: transparent center / 100% 100% no-repeat; touch-action: none; cursor: grab; }
 .movable-sticker:active { cursor: grabbing; z-index: 2; }
 .movable-sticker:focus-visible { outline: 2px solid #17477b; }

@@ -17,13 +17,22 @@ const stickerLocations = [
   ['Shelf star', 'shelf-star', 1325, 442, 37, 37],
   ['Photo', 'photo', 408, 266, 97, 115],
   ['Leave a note', 'note', 632, 365, 63, 67],
-  ['Keyi Li avatar', 'avatar', 1400, 245, 182, 639, 'webp']
+  ['Keyi Li avatar', 'avatar', 1400, 245, 182, 639, 'webp'],
+  ['Potted plant', 'cabinet-objects', 213, 91, 112, 178, 'webp', [33, 48, 187, 281]],
+  ['Ribbed vase', 'cabinet-objects', 250, 258, 68, 75, 'webp', [257, 105, 137, 155]],
+  ['Shelf books', 'cabinet-objects', 216, 371, 104, 102, 'webp', [444, 85, 177, 185]],
+  ['Coral ornament', 'cabinet-objects', 231, 516, 85, 92, 'webp', [673, 82, 176, 192]],
+  ['Speckled vase', 'cabinet-objects', 236, 674, 72, 105, 'webp', [898, 75, 138, 207]]
 ];
 
 function addStickers() {
   const artWidth = 1671;
   const artHeight = 941;
-  stickerLocations.forEach(([name, asset, x, y, w, h, format = 'png']) => {
+  const backdrop = document.createElement('div');
+  backdrop.className = 'cabinet-backdrop';
+  backdrop.setAttribute('aria-hidden', 'true');
+  scene.append(backdrop);
+  stickerLocations.forEach(([name, asset, x, y, w, h, format = 'png', crop]) => {
     const isNote = name === 'Leave a note';
     const sticker = document.createElement(isNote ? 'a' : 'button');
     sticker.className = 'movable-sticker';
@@ -40,6 +49,12 @@ function addStickers() {
     sticker.style.width = `${100 * w / artWidth}%`;
     sticker.style.height = `${100 * h / artHeight}%`;
     sticker.style.backgroundImage = `url("stickers/${asset}.${format}")`;
+
+    if (crop) {
+      const [spriteX, spriteY, spriteWidth, spriteHeight] = crop;
+      sticker.style.backgroundSize = `${108000 / spriteWidth}% ${36000 / spriteHeight}%`;
+      sticker.style.backgroundPosition = `${100 * spriteX / (1080 - spriteWidth)}% ${100 * spriteY / (360 - spriteHeight)}%`;
+    }
 
     function place(left, top) {
       sticker.style.left = `${100 * left / artWidth}%`;
