@@ -230,6 +230,8 @@ function setUpRecords(content) {
     </div>
     <label class="record-picker">Jump to a project <select></select></label>`;
 
+  const controls = collection.querySelector('.record-controls');
+  const pickerLabel = collection.querySelector('.record-picker');
   const rack = collection.querySelector('.record-rack');
   const position = collection.querySelector('.record-position');
   const picker = collection.querySelector('select');
@@ -250,19 +252,21 @@ function setUpRecords(content) {
     return record;
   });
 
-  let selected = 0;
+  let selected = -1;
   function selectRecord(index) {
-    selected = (index + records.length) % records.length;
+    selected = index < 0 ? -1 : index % records.length;
+    collection.dataset.selected = String(selected >= 0);
+    controls.hidden = pickerLabel.hidden = selected < 0;
     records.forEach((record, track) => {
       record.setAttribute('aria-pressed', String(track === selected));
       projects[track].hidden = track !== selected;
     });
     picker.value = String(selected);
-    position.textContent = `${selected + 1} / ${records.length}`;
+    position.textContent = selected < 0 ? '' : `${selected + 1} / ${records.length}`;
   }
 
   const [previous, next] = collection.querySelectorAll('.record-controls button');
-  previous.addEventListener('click', () => selectRecord(selected - 1));
+  previous.addEventListener('click', () => selectRecord((selected + records.length - 1) % records.length));
   next.addEventListener('click', () => selectRecord(selected + 1));
   picker.addEventListener('change', () => selectRecord(Number(picker.value)));
   let preview = -1;
@@ -297,17 +301,30 @@ function setUpRecords(content) {
     touchStart = undefined;
     if (Math.abs(dx) < 44 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
     if (event.cancelable) event.preventDefault();
-    selectRecord(selected + (dx < 0 ? 1 : -1));
+    if (selected >= 0) selectRecord((selected + records.length + (dx < 0 ? 1 : -1)) % records.length);
   }, { passive: false });
   rack.addEventListener('keydown', event => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault();
     const current = records.indexOf(event.target);
-    selectRecord(current + (event.key === 'ArrowLeft' ? -1 : 1));
-    records[selected].focus();
+    const nextIndex = (current + records.length + (event.key === 'ArrowLeft' ? -1 : 1)) % records.length;
+    if (selected >= 0) selectRecord(nextIndex);
+    records[nextIndex].focus();
   });
+  const frame = content.closest('dialog, .direct-view');
+  function closeDetails(event) {
+    if (event.key !== 'Escape' || selected < 0) return;
+    event.preventDefault();
+    const current = records[selected];
+    selectRecord(-1);
+    current.focus({ preventScroll: true });
+  }
+  frame.addEventListener('keydown', closeDetails);
+  if (frame === dialog) {
+    dialog.addEventListener('close', () => frame.removeEventListener('keydown', closeDetails), { once: true });
+  }
   projects[0].before(collection);
-  selectRecord(0);
+  selectRecord(-1);
 }
 
 function setUpBoardLanyard(surface = scene) {
@@ -833,9 +850,7 @@ if (directSection) {
   close.addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', event => {
     if (event.target !== dialog) return;
-    const bounds = dialog.getBoundingClientRect();
-    if (event.clientX < bounds.left || event.clientX > bounds.right ||
-        event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+    dialog.close();
   });
   dialog.addEventListener('keydown', event => closeFolderLayer(event, content));
   dialog.addEventListener('close', () => {
