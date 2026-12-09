@@ -134,13 +134,21 @@ function setUpNote() {
 
 function setUpResearchFolder(content) {
   const papers = [...content.querySelectorAll('article')];
+  const collection = document.createElement('div');
+  collection.className = 'research-folders';
+  papers[0].before(collection);
+  addResearchFolder(collection, papers.filter(paper => paper.dataset.titleLength !== 'long'), 'short', 'Short titles');
+  addResearchFolder(collection, papers.filter(paper => paper.dataset.titleLength === 'long'), 'long', 'Long titles');
+}
+
+function addResearchFolder(collection, papers, group, label) {
   const folder = document.createElement('div');
-  folder.className = 'research-folder';
+  folder.className = `research-folder research-folder--${group}`;
   folder.innerHTML = `
-    <div class="folder-back" aria-hidden="true"><span class="folder-tab">Research folder</span></div>
+    <div class="folder-back" aria-hidden="true"><span class="folder-tab">${label}</span></div>
     <div class="folder-files" role="group" aria-label="Research documents"></div>
-    <button class="folder-cover" type="button" aria-label="Research folder" aria-expanded="false"></button>`;
-  papers[0].before(folder);
+    <button class="folder-cover" type="button" aria-label="${label}" aria-expanded="false"></button>`;
+  collection.append(folder);
 
   const files = folder.querySelector('.folder-files');
   const cover = folder.querySelector('.folder-cover');
@@ -155,13 +163,13 @@ function setUpResearchFolder(content) {
     file.style.setProperty('--slot', index - (papers.length - 1) / 2);
     title.textContent = paper.querySelector('h3').textContent;
     details.className = 'folder-document-details';
-    details.id = `research-preview-${index}`;
+    details.id = `research-preview-${group}-${index}`;
     for (const paragraph of paper.querySelectorAll('p')) {
       const entry = document.createElement('span');
       entry.append(...paragraph.childNodes);
       details.append(entry);
     }
-    title.id = `research-title-${index}`;
+    title.id = `research-title-${group}-${index}`;
     file.setAttribute('aria-labelledby', title.id);
     file.setAttribute('aria-controls', details.id);
     file.append(title, details);
@@ -185,6 +193,8 @@ function setUpResearchFolder(content) {
   }
 
   cover.addEventListener('click', () => {
+    const other = collection.querySelector('.folder-cover[aria-expanded="true"]');
+    if (!isOpen && other && other !== cover) other.click();
     isOpen = !isOpen;
     selected = -1;
     renderFolder();
