@@ -850,3 +850,5 @@ if (directSection) {
   showSection();
 }
 
+
+delete document.documentElement.dataset.navigationPending;

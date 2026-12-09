@@ -5,6 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Explore Keyi Li's projects, research, coursework and resume.">
 <title>Keyi Li | Portfolio</title>
+<style>
+html { background: #f6eee4; }
+html[data-navigation-pending] .room,
+html[data-navigation-pending] .library { display: none; }
+html[data-navigation-pending] .site-header,
+html[data-navigation-pending] footer { visibility: hidden; }
+</style>
+<script>
+if (new URLSearchParams(location.search).get('view')) {
+  document.documentElement.dataset.navigationPending = '';
+  window.addEventListener('load', () => delete document.documentElement.dataset.navigationPending, { once: true });
+}
+</script>
 <link rel="stylesheet" href="study.css">
 <link rel="stylesheet" href="cursor.css">
 <link rel="stylesheet" href="locale.css">
