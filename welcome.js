@@ -15,8 +15,11 @@
 
   const assets = ['study-backdrop.webp', 'study-laptop.webp', 'study-turntable.webp'];
   if (!reducedMotion) assets.push('stickers/avatar-idle.webp');
+  const minimumDuration = 2000;
+  const started = performance.now();
   let completed = 0;
   let finished = false;
+  let frame;
 
   function update(value) {
     number.textContent = value;
@@ -24,14 +27,14 @@
     screen.style.setProperty('--welcome-fill', value + '%');
   }
 
-  const show = setTimeout(() => { screen.hidden = false; }, 140);
+  screen.hidden = false;
   const fallback = setTimeout(finish, 2800);
 
   function finish() {
     if (finished) return;
     finished = true;
-    clearTimeout(show);
     clearTimeout(fallback);
+    cancelAnimationFrame(frame);
     update(100);
     if (screen.hidden || reducedMotion) {
       screen.remove();
@@ -50,12 +53,17 @@
     return image.decode().catch(() => {});
   });
   const tasks = [...images, ready];
-  for (const task of tasks) {
-    task.then(() => {
-      if (finished) return;
-      completed += 1;
-      if (completed === tasks.length) finish();
-      else update(Math.round(100 * completed / tasks.length));
-    });
+  for (const task of tasks) task.then(() => { completed += 1; });
+
+  function animate(now) {
+    const elapsed = now - started;
+    if (elapsed >= minimumDuration && completed === tasks.length) {
+      finish();
+      return;
+    }
+    const progress = Math.min(elapsed / minimumDuration, completed / tasks.length);
+    update(Math.min(99, Math.floor(progress * 100)));
+    frame = requestAnimationFrame(animate);
   }
+  frame = requestAnimationFrame(animate);
 })();
