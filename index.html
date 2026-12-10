@@ -5,6 +5,46 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Explore Keyi Li's projects, research, coursework and resume.">
 <title>Keyi Li | Portfolio</title>
+<style>
+@property --welcome-fill { syntax: "<percentage>"; inherits: true; initial-value: 0%; }
+.welcome-screen[hidden] { display: none; }
+.welcome-screen {
+ position: fixed;
+ inset: 0;
+ z-index: 2000;
+ display: grid;
+ place-items: center;
+ background: #f8f1e7;
+ color: #235f66;
+ opacity: 1;
+ transition: opacity 280ms ease;
+}
+.welcome-screen.is-leaving { opacity: 0; pointer-events: none; }
+.welcome-title {
+ margin: 0;
+ font: 900 clamp(2.75rem, 13vw, 11rem)/1 Georgia, serif;
+ letter-spacing: -.055em;
+ background: linear-gradient(to top, #237780 var(--welcome-fill), #a5c6c6 var(--welcome-fill));
+ background-clip: text;
+ color: transparent;
+ transition: --welcome-fill 210ms ease-out;
+}
+.welcome-meter {
+ position: absolute;
+ inset: auto clamp(1rem, 5vw, 5rem) clamp(1rem, 5vw, 4rem) auto;
+ text-align: right;
+ font: 650 clamp(2rem, 8vw, 7rem)/1 system-ui, sans-serif;
+ font-variant-numeric: tabular-nums;
+}
+.welcome-meter small { font-size: .36em; vertical-align: super; }
+.welcome-zh .welcome-title { font-size: clamp(1.65rem, 8vw, 7rem); letter-spacing: 0; }
+.welcome-bar { height: 2px; margin-top: .25em; background: #bad1cf; }
+.welcome-bar::after { content: ""; display: block; height: 100%; width: var(--welcome-fill); background: #237780; transition: width 210ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+ .welcome-screen, .welcome-title, .welcome-bar::after { transition: none; }
+}
+</style>
+<script src="welcome.js" defer></script>
 <link rel="stylesheet" href="study.css">
 <link rel="stylesheet" href="cursor.css">
 <link rel="stylesheet" href="locale.css">
@@ -19,6 +59,13 @@
 <script src="sticky-nav.js" defer></script>
 </head>
 <body>
+<div class="welcome-screen" hidden>
+<p class="welcome-title">WELCOME</p>
+<div class="welcome-meter" role="progressbar" aria-label="Loading the study" aria-valuenow="0">
+<span aria-hidden="true">0</span><small aria-hidden="true">%</small>
+<div class="welcome-bar" aria-hidden="true"></div>
+</div>
+</div>
 <div class="topbar-slot">
 <div class="topbar">
 <header class="site-header">
